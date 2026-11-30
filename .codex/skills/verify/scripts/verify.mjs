@@ -283,14 +283,23 @@ async function run(catalogOnly = false) {
     check(/Projected Cap:\s*Unavailable/.test(await panelText('b')), 'Denver cap space is marked unavailable');
     await screenshot('04-two-sided-trade.png');
 
+    const pickLabel = await browser.evaluate("document.querySelector('#team-a-pick').options[1].textContent");
+    await browser.choose('#team-a-pick', 1, '');
+    const pickRemoveButton = `button[aria-label="Remove ${pickLabel} from Team A"]`;
+    await waitFor(() => browser.evaluate(`!!document.querySelector(${JSON.stringify(pickRemoveButton)})`), 'draft pick card');
+    check(/Draft value:\s*sends 305 pts/.test(await panelText('a')), 'Draft pick value appears in the sending total');
+    await screenshot('05-draft-pick.png');
+
     const removeDetroitPlayer = `button[aria-label="Remove ${detroitPlayer} from Team A"]`;
     await browser.click(removeDetroitPlayer);
     check(!(await browser.evaluate(`!!document.querySelector(${JSON.stringify(removeDetroitPlayer)})`)), 'Removing Detroit player removes the asset');
-    await screenshot('05-removed-player.png');
+    await screenshot('06-removed-player.png');
     await browser.chooseValue('#team-a-team', 'SEA');
     check(await browser.evaluate("document.querySelector('#team-a-player').options.length > 40"), 'Seattle roster is selectable');
     check(!(await panelText('a')).includes(detroitPlayer), 'Changing teams clears outgoing players');
-    await screenshot('05-seattle-roster.png');
+    check(!(await browser.evaluate(`!!document.querySelector(${JSON.stringify(pickRemoveButton)})`)), 'Changing teams clears outgoing draft picks');
+    check(/Draft value:\s*sends 0 pts/.test(await panelText('a')), 'Draft pick total resets after changing teams');
+    await screenshot('07-seattle-roster.png');
     if (catalogOnly) {
       report.result = 'pass';
       return;
@@ -300,7 +309,7 @@ async function run(catalogOnly = false) {
 
     await browser.click('#analyze-trade');
     await waitFor(() => browser.text('#verdict-status').then((status) => status === 'Streaming'), 'streaming status', 10000);
-    await screenshot('06-streaming.png');
+    await screenshot('08-streaming.png');
     await waitFor(() => browser.text('#verdict-status').then((status) => status === 'Complete' || status === 'Error'), 'completed analysis', 180000);
     const verdictStatus = await browser.text('#verdict-status');
     const analysis = await browser.text('#verdict-analysis');
@@ -308,7 +317,7 @@ async function run(catalogOnly = false) {
     check(analysis && analysis.length > 100, 'Live analysis contains a substantial verdict');
     check(report.tradeResponses.some((response) => response.status === 200), 'Browser received successful trade stream');
     report.verdict = analysis;
-    await screenshot('07-complete.png');
+    await screenshot('09-complete.png');
 
     await stopProcess(state.backend);
     state.backend = startProcess(join(root, 'backend', '.venv', 'bin', 'uvicorn'), ['main:app', '--host', '127.0.0.1', '--port', '8000'], join(root, 'backend'), join(runDir, 'backend-error-case.log'), { ...process.env, OLLAMA_URL: 'http://127.0.0.1:1' });
@@ -316,7 +325,7 @@ async function run(catalogOnly = false) {
     await browser.click('#analyze-trade');
     await waitFor(() => browser.text('#verdict-status').then((status) => status === 'Error'), 'visible error state', 15000);
     check((await browser.text('#verdict-analysis')).includes('Could not reach Ollama'), 'Backend connection failure is explained in the UI');
-    await screenshot('08-error.png');
+    await screenshot('10-error.png');
     check(report.browserErrors.length === 0, `No browser exceptions or console errors: ${report.browserErrors.join('; ')}`);
 
     report.result = 'pass';

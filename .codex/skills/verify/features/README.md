@@ -12,7 +12,7 @@ This map is the maintained source for the current user-facing web app. Run `node
 ## Features
 
 - [Choose teams](team-selection.md): team selectors, roster availability, and disabled analysis state.
-- [Edit trade and view cap](trade-assets-and-cap.md): add and remove players on both sides and verify missing cap data is visible.
+- [Edit trade and view cap](trade-assets-and-cap.md): add and remove players and draft picks on both sides and verify missing cap data is visible.
 - [Analyze trade](trade-analysis.md): submit through the real API, see streamed output, and finish with a live Ollama verdict.
 - [Handle analysis failure](failure-state.md): see a useful error when the API cannot reach Ollama.
 

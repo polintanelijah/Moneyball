@@ -19,7 +19,7 @@ When startup or a browser action looks wrong, run `node .codex/skills/verify/scr
 
 ## Drive
 
-The helper uses Chrome DevTools Protocol to click `#get-started` and operate the visible form controls `#team-a-team`, `#team-b-team`, `#team-a-player`, `#team-b-player`, the remove button's accessible name, and `#analyze-trade`. Native select events choose dropdown options; mouse input clicks buttons. It does not call React state setters or test-only endpoints. The `catalog` mode covers team choice, player addition/removal, and missing cap display. The `all` mode also covers live Ollama generation and a visible connection failure. Run `npm test`, `backend/.venv/bin/python -m unittest discover -s backend -p 'test_*.py' -q`, `npm run lint`, and `npm run build` as code checks alongside the browser run.
+The helper uses Chrome DevTools Protocol to click `#get-started` and operate the visible form controls `#team-a-team`, `#team-b-team`, `#team-a-player`, `#team-b-player`, `#team-a-pick`, `#team-b-pick`, the remove button's accessible name, and `#analyze-trade`. Native select events choose dropdown options; mouse input clicks buttons. It does not call React state setters or test-only endpoints. The `catalog` mode covers team choice, player and draft pick addition/removal, and missing cap display. The `all` mode also covers live Ollama generation and a visible connection failure. Run `npm test`, `backend/.venv/bin/python -m unittest discover -s backend -p 'test_*.py' -q`, `npm run lint`, and `npm run build` as code checks alongside the browser run.
 
 ## Evidence
 

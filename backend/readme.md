@@ -13,6 +13,19 @@ they arrive and keeps partial text visible if an error occurs.
 a row for the current calendar year. The database currently has no contract or
 team cap space figures, so those values return as `null`.
 
+The catalog also returns `picks`, each item shaped
+`{id, team, year, round, projectedPick, hillValue, johnsonValue}`. Ids look like
+`DET-2027-R1`. Seed or reseed the table with `python3 data/seed_picks.py` from the
+project root (448 picks: 2027 and 2028, rounds 1-7, every team, projected
+mid-round at `(round - 1) * 32 + 16`). Real-life traded picks are not tracked.
+
+`POST /api/trade` also accepts optional `teamAPickIds` and `teamBPickIds` arrays
+(default `[]`, so older requests still work). Unknown, foreign, or duplicate ids
+return an NDJSON `error` event without calling the model. The prompt lists each
+pick and the Rich Hill total per side (the main value, in whole points). Jimmy
+Johnson values are included as a second reference only. Future years are not
+discounted, and the prompt says 2028 is more uncertain.
+
 Trade analysis also reads active contract terms from a local Chroma collection.
 The source is the [nflverse contracts release](https://github.com/nflverse/nflverse-data/releases/tag/contracts),
 which reports total value, APY, and guarantees in millions of dollars. These
