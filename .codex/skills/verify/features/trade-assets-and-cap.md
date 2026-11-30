@@ -29,4 +29,4 @@ Preconditions: both teams are selected in the verification-owned Chrome page.
 
 - The database has no contract rows or team cap space figures. The UI must not display invented dollar amounts.
 - The pick dropdown lists picks sorted by team, year, round, so its first real option is the 2027 Round 1 pick (305 pts). Picks are seeded with `python3 data/seed_picks.py`; the checked-in database already has them.
-- The player and pick dropdowns reset to its blank option after an addition; confirm the selected-player card and cap figures, not the dropdown value.
+- The player and pick dropdowns reset to their blank option after an addition; confirm the selected-player card and cap figures, not the dropdown value.

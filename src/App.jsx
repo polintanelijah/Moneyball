@@ -122,7 +122,7 @@ export default function App() {
           <h1 className="text-5xl font-black text-slate-100 tracking-tight">NFL GM Simulator</h1>
         </div>
         <p className="text-slate-300 text-xl md:text-2xl leading-relaxed max-w-3xl font-light">
-          Explore proposed NFL player trades and get an analysis from a local AI model.
+          Explore proposed NFL trades with players and draft picks and get an analysis from a local AI model.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-left w-full pt-6">
           <div className="bg-slate-800/90 border border-slate-700 p-8 rounded-2xl shadow-lg">
@@ -131,7 +131,7 @@ export default function App() {
           </div>
           <div className="bg-slate-800/90 border border-slate-700 p-8 rounded-2xl shadow-lg">
             <h3 className="font-extrabold text-blue-400 text-xl mb-3">2. Build Assets</h3>
-            <p className="text-base text-slate-200 leading-relaxed">Choose the players each team sends.</p>
+            <p className="text-base text-slate-200 leading-relaxed">Choose the players and draft picks each team sends.</p>
           </div>
           <div className="bg-slate-800/90 border border-slate-700 p-8 rounded-2xl shadow-lg">
             <h3 className="font-extrabold text-blue-400 text-xl mb-3">3. Stream Verdict</h3>

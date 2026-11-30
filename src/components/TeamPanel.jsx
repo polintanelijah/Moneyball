@@ -1,5 +1,5 @@
 import React from 'react';
-import { UserMinus } from 'lucide-react';
+import { UserMinus, X } from 'lucide-react';
 import { formatPick, sumPickValue } from '../utils/picks';
 
 export default function TeamPanel({ 
@@ -118,7 +118,7 @@ export default function TeamPanel({
           <div className="space-y-2 min-h-[120px] max-h-[200px] overflow-y-auto pr-1">
             {selectedPlayers.length + selectedPicks.length === 0 ? (
               <div className="text-sm text-slate-500 italic p-3 border border-dashed border-slate-700 rounded-lg text-center">
-                No players added to trade
+                No players or picks added to trade
               </div>
             ) : (
               selectedPlayers.map(player => (
@@ -142,7 +142,7 @@ export default function TeamPanel({
               <div key={pick.id} className="flex justify-between items-center bg-slate-900/80 border border-slate-700/60 p-3 rounded-lg">
                 <div>
                   <p className="text-sm font-semibold text-slate-200">{pick.team} {pick.year} Round {pick.round}</p>
-                  <p className="text-xs text-slate-400">Draft Pick | {formatPick(pick)}</p>
+                  <p className="text-xs text-slate-400">Draft Pick | proj. #{pick.projectedPick}</p>
                 </div>
                 <button
                   onClick={() => onRemovePick(pick.id)}
@@ -150,7 +150,7 @@ export default function TeamPanel({
                   aria-label={`Remove ${formatPick(pick)} from ${label}`}
                   title="Remove Draft Pick"
                 >
-                  <UserMinus className="w-4 h-4" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
             ))}
