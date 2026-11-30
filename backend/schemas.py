@@ -20,3 +20,5 @@ class TradeRequest(BaseModel):
     teamB: Team
     teamAPlayers: list[Player]
     teamBPlayers: list[Player]
+    teamAPickIds: list[str] = []
+    teamBPickIds: list[str] = []

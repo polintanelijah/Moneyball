@@ -1,6 +1,6 @@
 import json
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import httpx
 
@@ -95,6 +95,77 @@ class TradeStreamTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(json.loads(response.text), {"type": "error", "message": "Contract lookup failed: store missing"})
         stream.assert_not_called()
+
+    async def _post_trade(self, request, resolve, contracts=None, stream=None):
+        captured = {}
+
+        async def fake_stream(prompt):
+            captured["prompt"] = prompt
+            yield {"type": "done"}
+
+        with patch.object(main, "resolve_picks", resolve), \
+                patch.object(main, "find_contracts", contracts or (lambda players: [])), \
+                patch.object(main, "stream_trade", stream or fake_stream):
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app), base_url="http://test") as client:
+                response = await client.post("/api/trade", json=request)
+        return response, captured
+
+    def _pick_request(self, **overrides):
+        request = {
+            "teamA": {"id": "DET", "name": "Detroit Lions", "capSpace": None},
+            "teamB": {"id": "DEN", "name": "Denver Broncos", "capSpace": None},
+            "teamAPlayers": [], "teamBPlayers": [],
+            "teamAPickIds": ["DET-2027-R1"], "teamBPickIds": [],
+        }
+        request.update(overrides)
+        return request
+
+    @staticmethod
+    def _fake_resolve(ids, team):
+        if team == "DET" and ids:
+            return [{"id": "DET-2027-R1", "team": "DET", "year": 2027, "round": 1,
+                     "projectedPick": 16, "hillValue": 305.41, "johnsonValue": 1000.0}]
+        return []
+
+    async def test_prompt_lists_picks_and_side_totals(self):
+        request = self._pick_request(
+            teamAPlayers=[{"id": "1", "name": "Player A", "team": "DET", "position": "WR", "capHit": None}],
+        )
+        response, captured = await self._post_trade(request, self._fake_resolve)
+
+        self.assertEqual([json.loads(line) for line in response.text.splitlines()], [{"type": "done"}])
+        prompt = captured["prompt"]
+        self.assertIn("2027 Round 1 (proj. #16) — 305 pts (Jimmy Johnson 1000)", prompt)
+        self.assertIn("Detroit Lions draft value sent: 305 pts", prompt)
+        self.assertIn("Denver Broncos draft value sent: 0 pts", prompt)
+        self.assertIn("projected mid-round", prompt)
+
+    async def test_picks_only_trade_says_nothing_for_empty_side(self):
+        _, captured = await self._post_trade(self._pick_request(), self._fake_resolve)
+        self.assertIn("Denver Broncos SENDS: nothing", captured["prompt"])
+
+    async def test_invalid_pick_returns_error_without_model_call(self):
+        def resolve(ids, team):
+            raise ValueError("Unknown draft pick: X")
+
+        contracts = Mock(return_value=[])
+        stream = Mock()
+        response, _ = await self._post_trade(self._pick_request(teamAPickIds=["X"]), resolve, contracts, stream)
+
+        self.assertEqual(json.loads(response.text), {"type": "error", "message": "Unknown draft pick: X"})
+        stream.assert_not_called()
+        contracts.assert_not_called()
+
+    async def test_resolve_called_with_sending_team(self):
+        calls = []
+
+        def resolve(ids, team):
+            calls.append((ids, team))
+            return []
+
+        request = self._pick_request(teamAPickIds=["DET-2027-R1"], teamBPickIds=["DEN-2028-R2"])
+        await self._post_trade(request, resolve)
+        self.assertEqual(calls, [(["DET-2027-R1"], "DET"), (["DEN-2028-R2"], "DEN")])
 
 
 if __name__ == "__main__":

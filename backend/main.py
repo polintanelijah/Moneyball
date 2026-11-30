@@ -10,6 +10,7 @@ from prompt import build_trade_prompt
 from ollama import stream_trade
 from catalog import load_catalog
 from contracts import find_contracts
+from picks import resolve_picks
 
 app = FastAPI(title="NFL GM Simulator API")
 
@@ -28,6 +29,13 @@ def catalog():
 async def trade(request: TradeRequest):
     async def events():
         try:
+            team_a_picks = await to_thread.run_sync(resolve_picks, request.teamAPickIds, request.teamA.id)
+            team_b_picks = await to_thread.run_sync(resolve_picks, request.teamBPickIds, request.teamB.id)
+        except ValueError as exc:
+            yield json.dumps({"type": "error", "message": str(exc)}) + "\n"
+            return
+
+        try:
             players = request.teamAPlayers + request.teamBPlayers
             contracts = await to_thread.run_sync(find_contracts, players)
         except Exception as exc:
@@ -36,7 +44,7 @@ async def trade(request: TradeRequest):
             yield json.dumps({"type": "error", "message": f"Contract lookup failed: {exc}"}) + "\n"
             return
 
-        prompt = build_trade_prompt(request, contracts)
+        prompt = build_trade_prompt(request, contracts, team_a_picks, team_b_picks)
         async for event in stream_trade(prompt):
             yield json.dumps(event) + "\n"
 
