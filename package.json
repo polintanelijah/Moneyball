@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "test": "node --test src/utils/tradeStream.test.js",
+    "test": "node --test src/utils/picks.test.js src/utils/tradeStream.test.js",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -3,6 +3,7 @@ import TeamPanel from './components/TeamPanel';
 import { ArrowRightLeft, Sparkles } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { readTradeStream } from './utils/tradeStream';
+import { hasTradeAssets } from './utils/picks';
 
 const TRADE_API_URL = import.meta.env.VITE_TRADE_API_URL || '/api/trade';
 
@@ -10,12 +11,15 @@ export default function App() {
   const [showLanding, setShowLanding] = useState(true);
   const [teams, setTeams] = useState([]);
   const [players, setPlayers] = useState([]);
+  const [picks, setPicks] = useState([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState(null);
   const [teamAId, setTeamAId] = useState('');
   const [teamBId, setTeamBId] = useState('');
   const [teamAPlayers, setTeamAPlayers] = useState([]);
   const [teamBPlayers, setTeamBPlayers] = useState([]);
+  const [teamAPicks, setTeamAPicks] = useState([]);
+  const [teamBPicks, setTeamBPicks] = useState([]);
   const [loading, setLoading] = useState(false);
   const [verdict, setVerdict] = useState(null);
 
@@ -29,6 +33,7 @@ export default function App() {
         const catalog = await response.json();
         setTeams(catalog.teams);
         setPlayers(catalog.players);
+        setPicks(catalog.picks ?? []);
       } catch (error) {
         if (!controller.signal.aborted) setCatalogError(error.message);
       } finally {
@@ -43,21 +48,27 @@ export default function App() {
   const availableTeamAPlayers = players.filter(p => p.team === teamAId && !teamAPlayers.some(tp => tp.id === p.id));
   const availableTeamBPlayers = players.filter(p => p.team === teamBId && !teamBPlayers.some(tp => tp.id === p.id));
 
+  const availableTeamAPicks = picks.filter(p => p.team === teamAId && !teamAPicks.some(tp => tp.id === p.id));
+  const availableTeamBPicks = picks.filter(p => p.team === teamBId && !teamBPicks.some(tp => tp.id === p.id));
+  const canAnalyze = Boolean(teamAId) && Boolean(teamBId) && teamAId !== teamBId &&
+    hasTradeAssets({ teamAPlayers, teamBPlayers, teamAPicks, teamBPicks }) && !loading;
+
   const selectTeamA = (id) => {
     setTeamAId(id);
     setTeamAPlayers([]);
+    setTeamAPicks([]);
     setVerdict(null);
   };
 
   const selectTeamB = (id) => {
     setTeamBId(id);
     setTeamBPlayers([]);
+    setTeamBPicks([]);
     setVerdict(null);
   };
 
   const handleAnalyzeTrade = async () => {
-    if (!teamAId || !teamBId || teamAId === teamBId ||
-        (teamAPlayers.length === 0 && teamBPlayers.length === 0) || loading) return;
+    if (!canAnalyze) return;
     setLoading(true);
     setVerdict(null);
 
@@ -68,7 +79,14 @@ export default function App() {
       const response = await fetch(TRADE_API_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ teamA, teamB, teamAPlayers, teamBPlayers }),
+        body: JSON.stringify({
+          teamA,
+          teamB,
+          teamAPlayers,
+          teamBPlayers,
+          teamAPickIds: teamAPicks.map(p => p.id),
+          teamBPickIds: teamBPicks.map(p => p.id),
+        }),
       });
 
       if (!response.ok) {
@@ -162,6 +180,11 @@ export default function App() {
           onAddPlayer={(p) => { setTeamAPlayers([...teamAPlayers, p]); setVerdict(null); }}
           onRemovePlayer={(id) => { setTeamAPlayers(teamAPlayers.filter(p => p.id !== id)); setVerdict(null); }}
           incomingPlayers={teamBPlayers}
+          availablePicks={availableTeamAPicks}
+          selectedPicks={teamAPicks}
+          onAddPick={(p) => { setTeamAPicks([...teamAPicks, p]); setVerdict(null); }}
+          onRemovePick={(id) => { setTeamAPicks(teamAPicks.filter(p => p.id !== id)); setVerdict(null); }}
+          incomingPicks={teamBPicks}
         />
 
         <TeamPanel
@@ -175,12 +198,17 @@ export default function App() {
           onAddPlayer={(p) => { setTeamBPlayers([...teamBPlayers, p]); setVerdict(null); }}
           onRemovePlayer={(id) => { setTeamBPlayers(teamBPlayers.filter(p => p.id !== id)); setVerdict(null); }}
           incomingPlayers={teamAPlayers}
+          availablePicks={availableTeamBPicks}
+          selectedPicks={teamBPicks}
+          onAddPick={(p) => { setTeamBPicks([...teamBPicks, p]); setVerdict(null); }}
+          onRemovePick={(id) => { setTeamBPicks(teamBPicks.filter(p => p.id !== id)); setVerdict(null); }}
+          incomingPicks={teamAPicks}
         />
       </div>
 
       <div className="flex justify-center pt-2">
         <button
-          disabled={!teamAId || !teamBId || teamAId === teamBId || (teamAPlayers.length === 0 && teamBPlayers.length === 0) || loading}
+          disabled={!canAnalyze}
           onClick={handleAnalyzeTrade}
           id="analyze-trade"
           className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 disabled:bg-slate-800 disabled:text-slate-600 text-white font-semibold px-6 py-3 rounded-xl transition-all shadow-lg cursor-pointer disabled:cursor-not-allowed"

@@ -1,5 +1,6 @@
 import React from 'react';
 import { UserMinus } from 'lucide-react';
+import { formatPick, sumPickValue } from '../utils/picks';
 
 export default function TeamPanel({ 
   label, 
@@ -11,6 +12,11 @@ export default function TeamPanel({
   onAddPlayer, 
   onRemovePlayer,
   incomingPlayers,
+  availablePicks,
+  selectedPicks,
+  onAddPick,
+  onRemovePick,
+  incomingPicks,
   disabled
 }) {
   const panelId = label.toLowerCase().replace(' ', '-');
@@ -79,13 +85,38 @@ export default function TeamPanel({
           </div>
         )}
 
+        {/* Draft Pick Dropdown */}
+        {selectedTeamId && (
+          <div className="mb-4">
+            <label htmlFor={`${panelId}-pick`} className="block text-xs text-slate-400 mb-1">Add Draft Pick</label>
+            <select
+              id={`${panelId}-pick`}
+              defaultValue=""
+              onChange={(e) => {
+                if (e.target.value) {
+                  const pick = availablePicks.find(p => p.id === e.target.value);
+                  if (pick) onAddPick(pick);
+                  e.target.value = "";
+                }
+              }}
+              className="w-full bg-slate-900 border border-slate-700 text-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+            >
+              <option value="">-- Select Draft Pick --</option>
+              {availablePicks.map(p => (
+                <option key={p.id} value={p.id}>{formatPick(p)}</option>
+              ))}
+            </select>
+            {availablePicks.length === 0 && <p className="text-xs text-slate-500 mt-2">No more draft picks available for this team.</p>}
+          </div>
+        )}
+
         {/* Selected Players List */}
         <div className="mt-4">
           <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-            Sending Assets ({selectedPlayers.length})
+            Sending Assets ({selectedPlayers.length + selectedPicks.length})
           </h3>
           <div className="space-y-2 min-h-[120px] max-h-[200px] overflow-y-auto pr-1">
-            {selectedPlayers.length === 0 ? (
+            {selectedPlayers.length + selectedPicks.length === 0 ? (
               <div className="text-sm text-slate-500 italic p-3 border border-dashed border-slate-700 rounded-lg text-center">
                 No players added to trade
               </div>
@@ -107,6 +138,22 @@ export default function TeamPanel({
                 </div>
               ))
             )}
+            {selectedPicks.map(pick => (
+              <div key={pick.id} className="flex justify-between items-center bg-slate-900/80 border border-slate-700/60 p-3 rounded-lg">
+                <div>
+                  <p className="text-sm font-semibold text-slate-200">{pick.team} {pick.year} Round {pick.round}</p>
+                  <p className="text-xs text-slate-400">Draft Pick | {formatPick(pick)}</p>
+                </div>
+                <button
+                  onClick={() => onRemovePick(pick.id)}
+                  className="text-slate-500 hover:text-red-400 p-1 transition-colors cursor-pointer"
+                  aria-label={`Remove ${formatPick(pick)} from ${label}`}
+                  title="Remove Draft Pick"
+                >
+                  <UserMinus className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -124,6 +171,12 @@ export default function TeamPanel({
             <span className="text-slate-500">Net Delta:</span>
             <span className={`font-mono ${capDelta == null ? 'text-slate-400' : capDelta >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
               {capDelta == null ? 'Unavailable' : `${capDelta >= 0 ? '+' : ''}$${(capDelta / 1e6).toFixed(2)}M`}
+            </span>
+          </div>
+          <div className="flex justify-between items-center text-xs mt-1">
+            <span className="text-slate-500">Draft value:</span>
+            <span className="font-mono text-slate-300">
+              sends {sumPickValue(selectedPicks)} pts / receives {sumPickValue(incomingPicks)} pts
             </span>
           </div>
         </div>
