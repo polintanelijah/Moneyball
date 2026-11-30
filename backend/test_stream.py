@@ -1,4 +1,5 @@
 import json
+import sqlite3
 import unittest
 from unittest.mock import Mock, patch
 
@@ -166,6 +167,62 @@ class TradeStreamTests(unittest.IsolatedAsyncioTestCase):
         request = self._pick_request(teamAPickIds=["DET-2027-R1"], teamBPickIds=["DEN-2028-R2"])
         await self._post_trade(request, resolve)
         self.assertEqual(calls, [(["DET-2027-R1"], "DET"), (["DEN-2028-R2"], "DEN")])
+
+    async def test_unexpected_pick_lookup_failure_returns_stream_error(self):
+        def resolve(ids, team):
+            raise sqlite3.OperationalError("no such table: picks")
+
+        contracts = Mock(return_value=[])
+        stream = Mock()
+        with self.assertLogs(level="ERROR"):
+            response, _ = await self._post_trade(self._pick_request(), resolve, contracts, stream)
+
+        self.assertEqual(
+            [json.loads(line) for line in response.text.splitlines()],
+            [{"type": "error", "message": "Draft pick lookup failed: no such table: picks"}],
+        )
+        contracts.assert_not_called()
+        stream.assert_not_called()
+
+    async def test_prompt_handles_pick_with_null_values(self):
+        def resolve(ids, team):
+            if team == "DET":
+                return [
+                    {"id": "DET-2027-R1", "team": "DET", "year": 2027, "round": 1,
+                     "projectedPick": 16, "hillValue": 305.41, "johnsonValue": 1000.0},
+                    {"id": "DET-2028-R7", "team": "DET", "year": 2028, "round": 7,
+                     "projectedPick": 16, "hillValue": None, "johnsonValue": None},
+                ]
+            return []
+
+        request = self._pick_request(teamAPickIds=["DET-2027-R1", "DET-2028-R7"])
+        _, captured = await self._post_trade(request, resolve)
+        prompt = captured["prompt"]
+        self.assertIn("2028 Round 7 (proj. #16) — value unavailable", prompt)
+        self.assertIn("Detroit Lions draft value sent: 305 pts", prompt)
+
+    async def test_players_only_prompt_omits_draft_pick_value_block(self):
+        request = self._pick_request(
+            teamAPlayers=[{"id": "1", "name": "Player A", "team": "DET", "position": "WR", "capHit": None}],
+            teamAPickIds=[],
+        )
+        _, captured = await self._post_trade(request, lambda ids, team: [])
+        self.assertNotIn("DRAFT PICK VALUE", captured["prompt"])
+        self.assertIn("Positional value and draft capital", captured["prompt"])
+
+    async def test_real_pick_database_values_reach_prompt(self):
+        captured = {}
+
+        async def fake_stream(prompt):
+            captured["prompt"] = prompt
+            yield {"type": "done"}
+
+        with patch.object(main, "find_contracts", return_value=[]), patch.object(main, "stream_trade", fake_stream):
+            async with httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app), base_url="http://test") as client:
+                response = await client.post("/api/trade", json=self._pick_request())
+
+        self.assertEqual([json.loads(line) for line in response.text.splitlines()], [{"type": "done"}])
+        self.assertIn("2027 Round 1 (proj. #16) — 305 pts", captured["prompt"])
 
 
 if __name__ == "__main__":

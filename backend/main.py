@@ -34,6 +34,10 @@ async def trade(request: TradeRequest):
         except ValueError as exc:
             yield json.dumps({"type": "error", "message": str(exc)}) + "\n"
             return
+        except Exception as exc:
+            logging.exception("Draft pick lookup failed")
+            yield json.dumps({"type": "error", "message": f"Draft pick lookup failed: {exc}"}) + "\n"
+            return
 
         try:
             players = request.teamAPlayers + request.teamBPlayers
