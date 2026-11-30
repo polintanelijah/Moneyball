@@ -24,12 +24,28 @@ class CatalogTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(all(player["capHit"] is None for player in catalog["players"]))
         self.assertTrue(all(team["capSpace"] is None for team in catalog["teams"]))
 
+    async def test_catalog_endpoint_includes_448_picks(self):
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+            response = await client.get("/api/catalog")
+
+        catalog = response.json()
+        self.assertEqual(len(catalog["picks"]), 448)
+        self.assertEqual({pick["team"] for pick in catalog["picks"]}, {team["id"] for team in catalog["teams"]})
+        self.assertTrue(all(pick["hillValue"] is not None for pick in catalog["picks"]))
+
     def test_only_current_year_contract_is_shown(self):
         with tempfile.TemporaryDirectory() as directory:
             db_path = Path(directory) / "catalog.db"
             with sqlite3.connect(db_path) as connection:
                 connection.execute("CREATE TABLE players (player_id TEXT, name TEXT, position TEXT, team TEXT)")
                 connection.execute("CREATE TABLE contracts (player_id TEXT, year INTEGER, cap_hit REAL)")
+                connection.execute(
+                    "CREATE TABLE picks (pick_id TEXT, team TEXT, year INTEGER, round INTEGER, pick_number INTEGER)"
+                )
+                connection.execute(
+                    "CREATE TABLE draft_charts (pick_number INTEGER, jimmy_johnson_value REAL, "
+                    "rich_hill_value REAL, fitz_spiel_value REAL)"
+                )
                 connection.execute("INSERT INTO players VALUES ('42', 'Test Player', 'WR', 'DET')")
                 connection.executemany("INSERT INTO contracts VALUES ('42', ?, ?)",
                                        [(2025, 1000000), (2026, 2000000)])

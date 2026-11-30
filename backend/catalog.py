@@ -21,6 +21,8 @@ TEAM_NAMES = {
 
 
 def load_catalog(db_path=DATABASE_PATH, year=None):
+    from picks import load_picks  # deferred: picks imports DATABASE_PATH from this module
+
     year = year or date.today().year
     with sqlite3.connect(f"file:{Path(db_path).resolve()}?mode=ro", uri=True) as connection:
         connection.row_factory = sqlite3.Row
@@ -53,4 +55,4 @@ def load_catalog(db_path=DATABASE_PATH, year=None):
         {"id": code, "name": name, "capSpace": None}
         for code, name in sorted(TEAM_NAMES.items(), key=lambda item: item[1])
     ]
-    return {"teams": teams, "players": players}
+    return {"teams": teams, "players": players, "picks": load_picks(db_path)}
