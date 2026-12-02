@@ -14,7 +14,15 @@ async def stream_trade(prompt: str):
         "messages": [
             {
                 "role": "system",
-                "content": "You are an NFL trade analysis assistant."
+                "content": (
+                    "You are an NFL trade analysis assistant. "
+                    "Factor in salary cap implications when possible and evaluate "
+                    "real-world player value based on positional importance, "
+                    "starter vs. depth role, contract value, and age/longevity. "
+                    "Keep track of which team sends which players and which team "
+                    "receives them, and do not call a trade acceptable if the "
+                    "asset value is clearly lopsided."
+                ),
             },
             {
                 "role": "user",
