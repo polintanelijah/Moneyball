@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import TeamPanel from './components/TeamPanel';
-import { ArrowRightLeft, Sparkles } from 'lucide-react';
+import PositionGlossary from './components/PositionGlossary';
+import { ArrowRightLeft, BookOpen, RotateCcw, Sparkles } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { readTradeStream } from './utils/tradeStream';
 
@@ -8,6 +9,7 @@ const TRADE_API_URL = import.meta.env.VITE_TRADE_API_URL || '/api/trade';
 
 export default function App() {
   const [showLanding, setShowLanding] = useState(true);
+  const [activeView, setActiveView] = useState('simulator');
   const [teams, setTeams] = useState([]);
   const [players, setPlayers] = useState([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
@@ -54,6 +56,19 @@ export default function App() {
     setTeamBPlayers([]);
     setVerdict(null);
   };
+
+  const handleClearTrade = () => {
+    if (loading) return;
+    setTeamAId('');
+    setTeamBId('');
+    setTeamAPlayers([]);
+    setTeamBPlayers([]);
+    setVerdict(null);
+  };
+
+  const hasTradeState = Boolean(
+    teamAId || teamBId || teamAPlayers.length > 0 || teamBPlayers.length > 0 || verdict
+  );
 
   const handleAnalyzeTrade = async () => {
     if (!teamAId || !teamBId || teamAId === teamBId ||
@@ -142,74 +157,105 @@ export default function App() {
           </h1>
           <p className="text-xs text-slate-400">Trade Viability Analyzer</p>
         </div>
+
+        {activeView === 'simulator' && (
+          <nav className="flex items-center gap-2">
+            <button
+              type="button"
+              id="toggle-position-glossary"
+              onClick={() => setActiveView('positions')}
+              className="flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-xl border transition-all cursor-pointer bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200"
+            >
+              <BookOpen className="w-4 h-4" />
+              Position Guide
+            </button>
+          </nav>
+        )}
       </header>
 
-      {catalogLoading && <p role="status" className="text-sm text-slate-400">Loading teams and players...</p>}
-      {catalogError && <p role="alert" className="text-sm text-red-400">{catalogError} Make sure the FastAPI backend is running on port 8000.</p>}
-      {!catalogLoading && !catalogError && players.length === 0 && (
-        <p role="status" className="text-sm text-amber-300">The database has no players yet. Import a roster to add player choices.</p>
-      )}
+      {activeView === 'positions' ? (
+        <PositionGlossary onBack={() => setActiveView('simulator')} />
+      ) : (
+        <>
+          {catalogLoading && <p role="status" className="text-sm text-slate-400">Loading teams and players...</p>}
+          {catalogError && <p role="alert" className="text-sm text-red-400">{catalogError} Make sure the FastAPI backend is running on port 8000.</p>}
+          {!catalogLoading && !catalogError && players.length === 0 && (
+            <p role="status" className="text-sm text-amber-300">The database has no players yet. Import a roster to add player choices.</p>
+          )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <TeamPanel
-          label="Team A"
-          teams={teams}
-          selectedTeamId={teamAId}
-          onSelectTeam={selectTeamA}
-          disabled={catalogLoading || Boolean(catalogError)}
-          availablePlayers={availableTeamAPlayers}
-          selectedPlayers={teamAPlayers}
-          onAddPlayer={(p) => { setTeamAPlayers([...teamAPlayers, p]); setVerdict(null); }}
-          onRemovePlayer={(id) => { setTeamAPlayers(teamAPlayers.filter(p => p.id !== id)); setVerdict(null); }}
-          incomingPlayers={teamBPlayers}
-        />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <TeamPanel
+              label="Team A"
+              teams={teams}
+              selectedTeamId={teamAId}
+              onSelectTeam={selectTeamA}
+              disabled={catalogLoading || Boolean(catalogError)}
+              availablePlayers={availableTeamAPlayers}
+              selectedPlayers={teamAPlayers}
+              onAddPlayer={(p) => { setTeamAPlayers([...teamAPlayers, p]); setVerdict(null); }}
+              onRemovePlayer={(id) => { setTeamAPlayers(teamAPlayers.filter(p => p.id !== id)); setVerdict(null); }}
+              incomingPlayers={teamBPlayers}
+            />
 
-        <TeamPanel
-          label="Team B"
-          teams={teams}
-          selectedTeamId={teamBId}
-          onSelectTeam={selectTeamB}
-          disabled={catalogLoading || Boolean(catalogError)}
-          availablePlayers={availableTeamBPlayers}
-          selectedPlayers={teamBPlayers}
-          onAddPlayer={(p) => { setTeamBPlayers([...teamBPlayers, p]); setVerdict(null); }}
-          onRemovePlayer={(id) => { setTeamBPlayers(teamBPlayers.filter(p => p.id !== id)); setVerdict(null); }}
-          incomingPlayers={teamAPlayers}
-        />
-      </div>
-
-      <div className="flex justify-center pt-2">
-        <button
-          disabled={!teamAId || !teamBId || teamAId === teamBId || (teamAPlayers.length === 0 && teamBPlayers.length === 0) || loading}
-          onClick={handleAnalyzeTrade}
-          id="analyze-trade"
-          className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 disabled:bg-slate-800 disabled:text-slate-600 text-white font-semibold px-6 py-3 rounded-xl transition-all shadow-lg cursor-pointer disabled:cursor-not-allowed"
-        >
-          <Sparkles className="w-5 h-5" />
-          {loading ? 'Analyzing Trade...' : 'Analyze Trade Viability'}
-        </button>
-      </div>
-
-      {teamAId && teamAId === teamBId && (
-        <p className="text-amber-400 text-center text-sm" role="status">
-          Choose two different franchises to analyze a trade.
-        </p>
-      )}
-
-      {verdict && (
-        <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 shadow-xl space-y-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs uppercase tracking-wider text-slate-400">Verdict:</span>
-            <span id="verdict-status" className={`text-xs font-bold px-2.5 py-1 rounded-full border ${verdict.status === 'Error' ? 'bg-red-500/20 text-red-400 border-red-500/30' : verdict.status === 'Streaming' ? 'bg-blue-500/20 text-blue-400 border-blue-500/30' : 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'}`}>
-              {verdict.status}
-            </span>
+            <TeamPanel
+              label="Team B"
+              teams={teams}
+              selectedTeamId={teamBId}
+              onSelectTeam={selectTeamB}
+              disabled={catalogLoading || Boolean(catalogError)}
+              availablePlayers={availableTeamBPlayers}
+              selectedPlayers={teamBPlayers}
+              onAddPlayer={(p) => { setTeamBPlayers([...teamBPlayers, p]); setVerdict(null); }}
+              onRemovePlayer={(id) => { setTeamBPlayers(teamBPlayers.filter(p => p.id !== id)); setVerdict(null); }}
+              incomingPlayers={teamAPlayers}
+            />
           </div>
-          <div id="verdict-analysis" className="text-slate-300 text-sm leading-relaxed [&_h1]:font-bold [&_h2]:font-bold [&_h3]:font-bold [&_h3]:mt-4 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-2">
-            {verdict.analysis
-              ? <ReactMarkdown>{verdict.analysis}</ReactMarkdown>
-              : <p className="text-slate-400 italic">Waiting for the first token...</p>}
+
+          <div className="flex flex-wrap justify-center items-center gap-3 pt-2">
+            <button
+              disabled={!teamAId || !teamBId || teamAId === teamBId || (teamAPlayers.length === 0 && teamBPlayers.length === 0) || loading}
+              onClick={handleAnalyzeTrade}
+              id="analyze-trade"
+              className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 disabled:bg-slate-800 disabled:text-slate-600 text-white font-semibold px-6 py-3 rounded-xl transition-all shadow-lg cursor-pointer disabled:cursor-not-allowed"
+            >
+              <Sparkles className="w-5 h-5" />
+              {loading ? 'Analyzing Trade...' : 'Analyze Trade Viability'}
+            </button>
+
+            <button
+              type="button"
+              disabled={!hasTradeState || loading}
+              onClick={handleClearTrade}
+              id="clear-trade"
+              className="flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 disabled:bg-slate-900 disabled:border-slate-800 disabled:text-slate-600 text-slate-200 font-semibold px-5 py-3 rounded-xl transition-all cursor-pointer disabled:cursor-not-allowed"
+            >
+              <RotateCcw className="w-4 h-4" />
+              Clear Trade
+            </button>
           </div>
-        </div>
+
+          {teamAId && teamAId === teamBId && (
+            <p className="text-amber-400 text-center text-sm" role="status">
+              Choose two different franchises to analyze a trade.
+            </p>
+          )}
+
+          {verdict && (
+            <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 shadow-xl space-y-3">
+              <div className="flex items-center gap-2">
+                <span className="text-xs uppercase tracking-wider text-slate-400">Verdict:</span>
+                <span id="verdict-status" className={`text-xs font-bold px-2.5 py-1 rounded-full border ${verdict.status === 'Error' ? 'bg-red-500/20 text-red-400 border-red-500/30' : verdict.status === 'Streaming' ? 'bg-blue-500/20 text-blue-400 border-blue-500/30' : 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'}`}>
+                  {verdict.status}
+                </span>
+              </div>
+              <div id="verdict-analysis" className="text-slate-300 text-sm leading-relaxed [&_h1]:font-bold [&_h2]:font-bold [&_h3]:font-bold [&_h3]:mt-4 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-2">
+                {verdict.analysis
+                  ? <ReactMarkdown>{verdict.analysis}</ReactMarkdown>
+                  : <p className="text-slate-400 italic">Waiting for the first token...</p>}
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
