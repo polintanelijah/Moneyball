@@ -22,3 +22,7 @@ class TradeRequest(BaseModel):
     teamBPlayers: list[Player]
     teamAPickIds: list[str] = []
     teamBPickIds: list[str] = []
+
+
+class SuggestRequest(BaseModel):
+    teamId: str

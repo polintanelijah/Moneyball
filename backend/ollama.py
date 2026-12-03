@@ -7,22 +7,25 @@ OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
 
 
-async def stream_trade(prompt: str):
+TRADE_SYSTEM_PROMPT = (
+    "You are an NFL trade analysis assistant. "
+    "Factor in salary cap implications when possible and evaluate "
+    "real-world player value based on positional importance, "
+    "starter vs. depth role, contract value, and age/longevity. "
+    "Keep track of which team sends which players and which team "
+    "receives them, and do not call a trade acceptable if the "
+    "asset value is clearly lopsided."
+)
+
+
+async def stream_trade(prompt: str, system: str = TRADE_SYSTEM_PROMPT):
     payload = {
         "model": OLLAMA_MODEL,
         "stream": True,
         "messages": [
             {
                 "role": "system",
-                "content": (
-                    "You are an NFL trade analysis assistant. "
-                    "Factor in salary cap implications when possible and evaluate "
-                    "real-world player value based on positional importance, "
-                    "starter vs. depth role, contract value, and age/longevity. "
-                    "Keep track of which team sends which players and which team "
-                    "receives them, and do not call a trade acceptable if the "
-                    "asset value is clearly lopsided."
-                ),
+                "content": system,
             },
             {
                 "role": "user",

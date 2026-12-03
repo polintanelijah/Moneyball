@@ -1,16 +1,17 @@
+def pick_line(pick):
+    if pick["hillValue"] is None:
+        worth = "value unavailable"
+    else:
+        jj = pick["johnsonValue"]
+        jj_text = "unavailable" if jj is None else str(round(jj))
+        worth = f"{round(pick['hillValue'])} pts (Jimmy Johnson {jj_text})"
+    return f"- {pick['year']} Round {pick['round']} (proj. #{pick['projectedPick']}) — {worth}"
+
+
 def build_trade_prompt(trade, contracts=(), team_a_picks=(), team_b_picks=()):
 
     def money(value):
         return f"${value:,.0f}" if value is not None else "unknown"
-
-    def pick_line(pick):
-        if pick["hillValue"] is None:
-            worth = "value unavailable"
-        else:
-            jj = pick["johnsonValue"]
-            jj_text = "unavailable" if jj is None else str(round(jj))
-            worth = f"{round(pick['hillValue'])} pts (Jimmy Johnson {jj_text})"
-        return f"- {pick['year']} Round {pick['round']} (proj. #{pick['projectedPick']}) — {worth}"
 
     def side_assets(players, picks):
         lines = [f"- {p.name}, {p.position}, cap hit {money(p.capHit)}" for p in players]
