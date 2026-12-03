@@ -70,14 +70,17 @@ class SuggestTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("2027 Round 1 (proj. #16) — 305 pts (Jimmy Johnson 1000)", prompt)
         self.assertNotIn("proj. #17", prompt)
         self.assertIn("Detroit Lions", prompt)
-        self.assertIn("Player: DEN Player WR0.", prompt)
+        self.assertIn("DEN Player WR0, WR, DEN. Contract record: Player: DEN Player WR0.", prompt)
+        self.assertIn("### Trade Idea 3", prompt)
         self.assertEqual(captured["system"], suggest_prompt.SUGGEST_SYSTEM_PROMPT)
 
     async def test_empty_candidates_prompt_says_none_available(self):
         prompt = suggest_prompt.build_suggestion_prompt(
             "Detroit Lions", [{"position": "QB", "teamCount": 1, "leagueAverage": 2.0, "gap": 1.0}], [], [], []
         )
-        self.assertIn("No trade candidates are available", prompt)
+        self.assertIn("No candidate players were found", prompt)
+        self.assertIn("No trade can be suggested: say so plainly and do not write Trade Idea sections.", prompt)
+        self.assertNotIn("### Trade Idea", prompt)
         self.assertIn("QB: team has 1, league average 2.0, gap 1.0", prompt)
 
     async def test_missing_contract_store_returns_stream_error(self):
