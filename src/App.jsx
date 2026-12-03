@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import TeamPanel from './components/TeamPanel';
 import PositionGlossary from './components/PositionGlossary';
-import { ArrowRightLeft, BookOpen, RotateCcw, Sparkles } from 'lucide-react';
+import TradeIdeas from './components/TradeIdeas';
+import { ArrowRightLeft, BookOpen, Lightbulb, RotateCcw, Sparkles } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { readTradeStream } from './utils/tradeStream';
 import { hasTradeAssets } from './utils/picks';
@@ -183,6 +184,15 @@ export default function App() {
           <nav className="flex items-center gap-2">
             <button
               type="button"
+              id="toggle-trade-ideas"
+              onClick={() => setActiveView('ideas')}
+              className="flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-xl border transition-all cursor-pointer bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200"
+            >
+              <Lightbulb className="w-4 h-4" />
+              Trade Ideas
+            </button>
+            <button
+              type="button"
               id="toggle-position-glossary"
               onClick={() => setActiveView('positions')}
               className="flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-xl border transition-all cursor-pointer bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200"
@@ -196,6 +206,12 @@ export default function App() {
 
       {activeView === 'positions' ? (
         <PositionGlossary onBack={() => setActiveView('simulator')} />
+      ) : activeView === 'ideas' ? (
+        <TradeIdeas
+          teams={teams}
+          disabled={catalogLoading || Boolean(catalogError)}
+          onBack={() => setActiveView('simulator')}
+        />
       ) : (
         <>
           {catalogLoading && <p role="status" className="text-sm text-slate-400">Loading teams and players...</p>}

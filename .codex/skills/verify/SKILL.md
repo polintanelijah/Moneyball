@@ -5,7 +5,7 @@ description: Drive the Moneyball NFL GM Simulator web UI and FastAPI/Ollama trad
 
 # Verify the NFL GM Simulator
 
-Read [features/README.md](features/README.md) and its four feature recipes before claiming full coverage. The UI loads 32 teams and the roster from SQLite through `GET /api/catalog`. It marks missing cap data as unavailable.
+Read [features/README.md](features/README.md) and its five feature recipes before claiming full coverage. The UI loads 32 teams and the roster from SQLite through `GET /api/catalog`. It marks missing cap data as unavailable.
 
 ## Launch
 
@@ -19,7 +19,7 @@ When startup or a browser action looks wrong, run `node .codex/skills/verify/scr
 
 ## Drive
 
-The helper uses Chrome DevTools Protocol to click `#get-started` and operate the visible form controls `#team-a-team`, `#team-b-team`, `#team-a-player`, `#team-b-player`, `#team-a-pick`, `#team-b-pick`, the remove button's accessible name, `#analyze-trade`, and `#clear-trade`. The team and player controls are searchable lists: the driver clicks the input to open its list (`#team-a-team-listbox`, `#team-a-player-listbox`) and clicks the option with real mouse input. Native select events choose draft picks from the pick dropdown. It does not call React state setters or test-only endpoints. The `catalog` mode covers team choice, player and draft pick addition/removal, Clear Trade, and missing cap display. The `all` mode also covers live Ollama generation and a visible connection failure. Run `npm test`, `backend/.venv/bin/python -m unittest discover -s backend -p 'test_*.py' -q`, `npm run lint`, and `npm run build` as code checks alongside the browser run.
+The helper uses Chrome DevTools Protocol to click `#get-started` and operate the visible form controls `#team-a-team`, `#team-b-team`, `#team-a-player`, `#team-b-player`, `#team-a-pick`, `#team-b-pick`, the remove button's accessible name, `#analyze-trade`, and `#clear-trade`. The team and player controls are searchable lists: the driver clicks the input to open its list (`#team-a-team-listbox`, `#team-a-player-listbox`) and clicks the option with real mouse input. Native select events choose draft picks from the pick dropdown. It does not call React state setters or test-only endpoints. The `catalog` mode covers team choice, player and draft pick addition/removal, Clear Trade, missing cap display, and the Trade Ideas needs table (`#toggle-trade-ideas`, `#ideas-team`, `#needs-table`, `#ideas-back`). The `all` mode also covers live Ollama generation and a visible connection failure. Run `npm test`, `backend/.venv/bin/python -m unittest discover -s backend -p 'test_*.py' -q`, `npm run lint`, and `npm run build` as code checks alongside the browser run.
 
 ## Evidence
 

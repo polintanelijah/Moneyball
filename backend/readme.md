@@ -33,6 +33,16 @@ figures are distinct from a player's current-year cap hit. A missing player matc
 leaves those terms unknown. If the store is absent, `/api/trade` returns an NDJSON
 `error` event instead of an ungrounded analysis.
 
+`GET /api/needs/{teamId}` returns `{team: {id, name}, needs: [...]}`. Each of the
+five items is `{position, teamCount, leagueAverage, gap}`: the team's roster count
+at that position, the league average, and the difference. Need reflects roster
+depth, not player quality. An unknown team id returns 404.
+
+`POST /api/suggest` takes `{"teamId": "DET"}` and streams trade ideas in the same
+NDJSON events as `/api/trade` (`delta`, then `done` or `error`). Suggestions only
+use real players from other teams and the team's own picks. An unknown team id
+returns 404.
+
 ## One-time setup
 
 1. Download and install Ollama from <https://ollama.com/>.

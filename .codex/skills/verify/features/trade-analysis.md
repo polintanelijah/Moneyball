@@ -18,7 +18,7 @@ Select Detroit and Denver, add at least one player or draft pick (the driver add
 Preconditions: Ollama serves `llama3.1:8b`; the verification-owned API and UI are healthy.
 
 - Run `node .codex/skills/verify/scripts/verify.mjs all`.
-- The driver clicks `#analyze-trade`, captures `09-streaming.png`, waits for `#verdict-status` to read `Complete`, and captures `10-complete.png`.
+- The driver clicks `#analyze-trade`, captures `10-streaming.png`, waits for `#verdict-status` to read `Complete`, and captures `11-complete.png`.
 - It records the `/api/trade` HTTP response and rendered verdict in `report.json`. Compare the prose to the chosen players and teams; report false positions, trade directions, or invented cap claims as a feature failure. The backend and Chrome logs remain beside the screenshots.
 
 ## Gotchas

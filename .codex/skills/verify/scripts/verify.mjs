@@ -368,6 +368,22 @@ async function run(catalogOnly = false) {
     check(!(await panelText('b')).includes(denverPlayer), 'Clear Trade removes players');
     check(await browser.evaluate("document.querySelector('#analyze-trade').disabled"), 'Analyze disabled after Clear Trade');
     await screenshot('08-cleared-trade.png');
+
+    await browser.chooseTeam('a', 'Detroit Lions');
+    await browser.click('#toggle-trade-ideas');
+    await waitFor(() => browser.evaluate("!!document.querySelector('#ideas-team')"), 'trade ideas page');
+    const detroitId = await browser.evaluate("Array.from(document.querySelector('#ideas-team').options).find((option) => option.textContent === 'Detroit Lions')?.value");
+    assert(detroitId, 'Detroit Lions is listed on the trade ideas page');
+    await browser.chooseValue('#ideas-team', detroitId);
+    await waitFor(() => browser.evaluate("document.querySelectorAll('#needs-table tbody tr').length === 5"), 'five roster need rows');
+    check(await browser.evaluate("document.querySelectorAll('#needs-table tbody tr').length") === 5, 'Needs table lists five positions');
+    await screenshot('09-trade-ideas.png');
+    await browser.click('#ideas-back');
+    await waitFor(() => browser.evaluate("document.querySelector('#team-a-team')?.value === 'Detroit Lions'"), 'trade builder restored');
+    check(await browser.evaluate("document.querySelector('#team-a-team').value") === 'Detroit Lions', 'Team A survives the Trade Ideas view');
+    await browser.click('#clear-trade');
+    await waitFor(() => browser.evaluate("document.querySelector('#team-a-team')?.value === ''"), 'trade cleared after ideas check');
+
     if (catalogOnly) {
       report.result = 'pass';
       return;
@@ -380,7 +396,7 @@ async function run(catalogOnly = false) {
 
     await browser.click('#analyze-trade');
     await waitFor(() => browser.text('#verdict-status').then((status) => status === 'Streaming'), 'streaming status', 10000);
-    await screenshot('09-streaming.png');
+    await screenshot('10-streaming.png');
     await waitFor(() => browser.text('#verdict-status').then((status) => status === 'Complete' || status === 'Error'), 'completed analysis', 180000);
     const verdictStatus = await browser.text('#verdict-status');
     const analysis = await browser.text('#verdict-analysis');
@@ -388,7 +404,7 @@ async function run(catalogOnly = false) {
     check(analysis && analysis.length > 100, 'Live analysis contains a substantial verdict');
     check(report.tradeResponses.some((response) => response.status === 200), 'Browser received successful trade stream');
     report.verdict = analysis;
-    await screenshot('10-complete.png');
+    await screenshot('11-complete.png');
 
     await stopProcess(state.backend);
     state.backend = startProcess(join(root, 'backend', '.venv', 'bin', 'uvicorn'), ['main:app', '--host', '127.0.0.1', '--port', '8000'], join(root, 'backend'), join(runDir, 'backend-error-case.log'), { ...process.env, OLLAMA_URL: 'http://127.0.0.1:1' });
@@ -396,7 +412,7 @@ async function run(catalogOnly = false) {
     await browser.click('#analyze-trade');
     await waitFor(() => browser.text('#verdict-status').then((status) => status === 'Error'), 'visible error state', 15000);
     check((await browser.text('#verdict-analysis')).includes('Could not reach Ollama'), 'Backend connection failure is explained in the UI');
-    await screenshot('11-error.png');
+    await screenshot('12-error.png');
     check(report.browserErrors.length === 0, `No browser exceptions or console errors: ${report.browserErrors.join('; ')}`);
 
     report.result = 'pass';

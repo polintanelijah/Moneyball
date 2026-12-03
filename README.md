@@ -27,4 +27,15 @@ project root.
 - Future years are not discounted; the prompt notes that 2028 is more uncertain.
 - Pick ids look like `DET-2027-R1`.
 
+## Trade Ideas
+
+The **Trade Ideas** page (header button) lets you pick a team and see its roster
+need at five positions: the team's player count against the league average, and
+the gap between them. Need is based on roster depth, not player quality. **Get
+Trade Ideas** then asks the model for suggestions, which only use real players
+from other teams and the chosen team's own draft picks.
+
+- `GET /api/needs/{teamId}` returns the team and its five position needs.
+- `POST /api/suggest` with `{"teamId": "DET"}` streams the suggestions.
+
 See [backend/readme.md](backend/readme.md) for setup and run instructions.
