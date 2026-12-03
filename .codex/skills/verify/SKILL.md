@@ -9,7 +9,7 @@ Read [features/README.md](features/README.md) and its four feature recipes befor
 
 ## Launch
 
-From the repository root, ensure `node_modules` exists (`npm ci` if absent) and `backend/.venv/bin/uvicorn` exists (`python3 -m venv backend/.venv` and `backend/.venv/bin/pip install -r backend/requirements.txt` if absent). The checked-in SQLite file must have roster rows. Start Ollama and install `llama3.2:1b` only for `all` mode.
+From the repository root, ensure `node_modules` exists (`npm ci` if absent) and `backend/.venv/bin/uvicorn` exists (`python3 -m venv backend/.venv` and `backend/.venv/bin/pip install -r backend/requirements.txt` if absent). The checked-in SQLite file must have roster rows. Start Ollama and install `llama3.1:8b` only for `all` mode.
 
 Run `node .codex/skills/verify/scripts/verify.mjs catalog` to check the roster UI without Ollama, or use `all` to include live analysis and its error state. The helper starts the FastAPI backend on `127.0.0.1:8000`, Vite on `127.0.0.1:5173`, and a temporary headless Google Chrome profile. The `all` mode waits for the installed Ollama model. It refuses to run when either app port is already occupied; do not take over an existing session.
 
@@ -19,7 +19,7 @@ When startup or a browser action looks wrong, run `node .codex/skills/verify/scr
 
 ## Drive
 
-The helper uses Chrome DevTools Protocol to click `#get-started` and operate the visible form controls `#team-a-team`, `#team-b-team`, `#team-a-player`, `#team-b-player`, `#team-a-pick`, `#team-b-pick`, the remove button's accessible name, and `#analyze-trade`. Native select events choose dropdown options; mouse input clicks buttons. It does not call React state setters or test-only endpoints. The `catalog` mode covers team choice, player and draft pick addition/removal, and missing cap display. The `all` mode also covers live Ollama generation and a visible connection failure. Run `npm test`, `backend/.venv/bin/python -m unittest discover -s backend -p 'test_*.py' -q`, `npm run lint`, and `npm run build` as code checks alongside the browser run.
+The helper uses Chrome DevTools Protocol to click `#get-started` and operate the visible form controls `#team-a-team`, `#team-b-team`, `#team-a-player`, `#team-b-player`, `#team-a-pick`, `#team-b-pick`, the remove button's accessible name, `#analyze-trade`, and `#clear-trade`. The team and player controls are searchable lists: the driver clicks the input to open its list (`#team-a-team-listbox`, `#team-a-player-listbox`) and clicks the option with real mouse input. Native select events choose draft picks from the pick dropdown. It does not call React state setters or test-only endpoints. The `catalog` mode covers team choice, player and draft pick addition/removal, Clear Trade, and missing cap display. The `all` mode also covers live Ollama generation and a visible connection failure. Run `npm test`, `backend/.venv/bin/python -m unittest discover -s backend -p 'test_*.py' -q`, `npm run lint`, and `npm run build` as code checks alongside the browser run.
 
 ## Evidence
 

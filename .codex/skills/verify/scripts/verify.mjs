@@ -73,7 +73,7 @@ async function stopProcess(entry) {
 async function doctor(state, requireModel = true) {
   if (requireModel) {
     const tags = await fetchJson(`${modelUrl}/api/tags`);
-    assert(tags.models?.some((model) => model.name === 'llama3.2:1b'), 'Ollama model llama3.2:1b is not installed.');
+    assert(tags.models?.some((model) => model.name === 'llama3.1:8b'), 'Ollama model llama3.1:8b is not installed.');
   }
   const api = await fetchJson(`${apiUrl}/`);
   assert(api.message === 'NFL GM Simulator backend is running', 'The API on port 8000 is not this app.');
@@ -83,7 +83,7 @@ async function doctor(state, requireModel = true) {
     assert(state.backend.child.exitCode === null, 'The managed backend exited.');
     assert(state.vite.child.exitCode === null, 'The managed frontend exited.');
   }
-  return { api: apiUrl, ui: uiUrl, ollamaModel: requireModel ? 'llama3.2:1b' : null, managedPids: state ? [state.backend.child.pid, state.vite.child.pid] : [] };
+  return { api: apiUrl, ui: uiUrl, ollamaModel: requireModel ? 'llama3.1:8b' : null, managedPids: state ? [state.backend.child.pid, state.vite.child.pid] : [] };
 }
 
 class Cdp {
@@ -171,6 +171,58 @@ class Cdp {
     await this.choose(selector, index, value);
   }
 
+  async clickElement(locatorExpression, description) {
+    const point = await this.evaluate(`(() => {
+      const element = (${locatorExpression});
+      if (!element) return null;
+      element.scrollIntoView({ block: 'center' });
+      const rect = element.getBoundingClientRect();
+      return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+    })()`);
+    assert(point, `Missing clickable control: ${description}`);
+    await this.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: point.x, y: point.y, button: 'left', clickCount: 1 });
+    await this.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: point.x, y: point.y, button: 'left', clickCount: 1 });
+  }
+
+  async openList(inputSelector, listboxSelector) {
+    const isOpen = () => this.evaluate(`!!document.querySelector(${JSON.stringify(listboxSelector)})`);
+    if (await isOpen()) return;
+    await this.click(inputSelector);
+    await waitFor(isOpen, `${listboxSelector} open`);
+  }
+
+  async closeLists() {
+    await this.click('h1');
+    await waitFor(() => this.evaluate("!document.querySelector('[role=\"listbox\"]')"), 'search lists closed');
+  }
+
+  async optionCount(inputSelector, listboxSelector) {
+    await this.openList(inputSelector, listboxSelector);
+    return this.evaluate(`document.querySelectorAll(${JSON.stringify(`${listboxSelector} [role="option"] button`)}).length`);
+  }
+
+  async chooseTeam(panel, teamName) {
+    const input = `#team-${panel}-team`;
+    const listbox = `#team-${panel}-team-listbox`;
+    await this.openList(input, listbox);
+    await this.clickElement(
+      `Array.from(document.querySelectorAll(${JSON.stringify(`${listbox} [role="option"] button`)})).find((button) => button.querySelector('span')?.textContent === ${JSON.stringify(teamName)})`,
+      `${teamName} in ${listbox}`,
+    );
+    await waitFor(() => this.evaluate(`document.querySelector(${JSON.stringify(input)})?.value === ${JSON.stringify(teamName)} && !document.querySelector(${JSON.stringify(listbox)})`), `team ${teamName} selected`);
+  }
+
+  async choosePlayer(panel, index) {
+    const input = `#team-${panel}-player`;
+    const listbox = `#team-${panel}-player-listbox`;
+    await this.openList(input, listbox);
+    const buttons = `Array.from(document.querySelectorAll(${JSON.stringify(`${listbox} [role="option"] button`)}))`;
+    const name = await this.evaluate(`${buttons}[${index}]?.querySelector('span')?.textContent.split(' (')[0] ?? null`);
+    assert(name, `Missing player option ${index} in ${listbox}`);
+    await this.clickElement(`${buttons}[${index}]`, `player ${index} in ${listbox}`);
+    return name;
+  }
+
   async screenshot(path) {
     const result = await this.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
     writeFileSync(path, Buffer.from(result.data, 'base64'));
@@ -210,7 +262,7 @@ async function run(catalogOnly = false) {
   await requireFreePort(5173);
   if (!catalogOnly) {
     const tags = await fetchJson(`${modelUrl}/api/tags`);
-    assert(tags.models?.some((model) => model.name === 'llama3.2:1b'), 'Start Ollama with llama3.2:1b installed.');
+    assert(tags.models?.some((model) => model.name === 'llama3.1:8b'), 'Start Ollama with llama3.1:8b installed.');
   }
 
   const runDir = join(root, 'artifacts', 'verify', new Date().toISOString().replaceAll(':', '-').replaceAll('.', '-'));
@@ -254,31 +306,35 @@ async function run(catalogOnly = false) {
     await browser.send('Page.navigate', { url: uiUrl });
     await waitFor(() => browser.evaluate("!!document.querySelector('#get-started')"), 'landing page');
     await browser.click('#get-started');
-    await waitFor(() => browser.evaluate("!!document.querySelector('#team-a-team')"), 'rendered trade form');
-    await waitFor(() => browser.evaluate("document.querySelector('#team-a-team')?.options.length === 33"), '32 catalog teams');
+    await waitFor(() => browser.evaluate("!!document.querySelector('#team-a-team') && !document.querySelector('#team-a-team').disabled"), 'rendered trade form');
     check((await browser.text('h1')).includes('NFL GM Simulator'), 'App heading rendered');
-    check(await browser.evaluate("document.querySelector('#team-a-team').options.length === 33"), 'All 32 teams are selectable');
+    check(await browser.optionCount('#team-a-team', '#team-a-team-listbox') === 32, 'All 32 teams are selectable');
+    await browser.closeLists();
     check(await browser.evaluate("document.querySelector('#analyze-trade').disabled"), 'Analyze disabled before assets are selected');
     await screenshot('01-empty.png');
 
-    await browser.chooseValue('#team-a-team', 'DET');
-    await browser.chooseValue('#team-b-team', 'DET');
+    await browser.chooseTeam('a', 'Detroit Lions');
+    await browser.chooseTeam('b', 'Detroit Lions');
     check(await browser.evaluate("document.querySelector('#analyze-trade').disabled"), 'Analyze disabled for the same franchise');
-    await browser.chooseValue('#team-b-team', 'DEN');
+    await browser.chooseTeam('b', 'Denver Broncos');
     check(await browser.evaluate("!!document.querySelector('#team-a-player') && !!document.querySelector('#team-b-player')"), 'Both roster selectors open');
-    check(await browser.evaluate("document.querySelector('#team-a-player').options.length > 40 && document.querySelector('#team-b-player').options.length > 40"), 'Both teams have full player lists');
+    const detroitRosterSize = await browser.optionCount('#team-a-player', '#team-a-player-listbox');
+    await browser.closeLists();
+    const denverRosterSize = await browser.optionCount('#team-b-player', '#team-b-player-listbox');
+    await browser.closeLists();
+    check(detroitRosterSize > 40 && denverRosterSize > 40, 'Both teams have full player lists');
     check(await browser.evaluate("document.querySelector('#analyze-trade').disabled"), 'Analyze disabled without a player');
     await screenshot('02-teams.png');
 
-    const detroitPlayer = await browser.evaluate("document.querySelector('#team-a-player').options[1].textContent.split(' (')[0]");
-    await browser.choose('#team-a-player', 1, '');
+    const detroitPlayer = await browser.choosePlayer('a', 0);
+    await waitFor(() => panelText('a').then((text) => text.includes(detroitPlayer)), 'Detroit player card');
     check((await panelText('a')).includes(detroitPlayer), 'Detroit player appears in outgoing assets');
     check(/Projected Cap:\s*Unavailable/.test(await panelText('a')), 'Unknown cap space is marked unavailable');
     check(!(await browser.evaluate("document.querySelector('#analyze-trade').disabled")), 'Analyze enabled with a player');
     await screenshot('03-player-a.png');
 
-    const denverPlayer = await browser.evaluate("document.querySelector('#team-b-player').options[1].textContent.split(' (')[0]");
-    await browser.choose('#team-b-player', 1, '');
+    const denverPlayer = await browser.choosePlayer('b', 0);
+    await waitFor(() => panelText('b').then((text) => text.includes(denverPlayer)), 'Denver player card');
     check((await panelText('b')).includes(denverPlayer), 'Denver player appears in outgoing assets');
     check(/Projected Cap:\s*Unavailable/.test(await panelText('b')), 'Denver cap space is marked unavailable');
     await screenshot('04-two-sided-trade.png');
@@ -294,22 +350,37 @@ async function run(catalogOnly = false) {
     await browser.click(removeDetroitPlayer);
     check(!(await browser.evaluate(`!!document.querySelector(${JSON.stringify(removeDetroitPlayer)})`)), 'Removing Detroit player removes the asset');
     await screenshot('06-removed-player.png');
-    await browser.chooseValue('#team-a-team', 'SEA');
-    check(await browser.evaluate("document.querySelector('#team-a-player').options.length > 40"), 'Seattle roster is selectable');
+    await browser.chooseTeam('a', 'Seattle Seahawks');
+    check(await browser.optionCount('#team-a-player', '#team-a-player-listbox') > 40, 'Seattle roster is selectable');
+    await browser.closeLists();
     check(!(await panelText('a')).includes(detroitPlayer), 'Changing teams clears outgoing players');
     check(!(await browser.evaluate(`!!document.querySelector(${JSON.stringify(pickRemoveButton)})`)), 'Changing teams clears outgoing draft picks');
     check(/Draft value:\s*sends 0 pts/.test(await panelText('a')), 'Draft pick total resets after changing teams');
     await screenshot('07-seattle-roster.png');
+
+    const seattlePickLabel = await browser.evaluate("document.querySelector('#team-a-pick').options[1].textContent");
+    await browser.choose('#team-a-pick', 1, '');
+    const seattlePickRemoveButton = `button[aria-label="Remove ${seattlePickLabel} from Team A"]`;
+    await waitFor(() => browser.evaluate(`!!document.querySelector(${JSON.stringify(seattlePickRemoveButton)})`), 'Seattle draft pick card');
+    await browser.click('#clear-trade');
+    await waitFor(() => browser.evaluate("document.querySelector('#team-a-team')?.value === '' && document.querySelector('#team-b-team')?.value === ''"), 'cleared team searches');
+    check(!(await browser.evaluate(`!!document.querySelector(${JSON.stringify(seattlePickRemoveButton)})`)), 'Clear Trade removes draft picks');
+    check(!(await panelText('b')).includes(denverPlayer), 'Clear Trade removes players');
+    check(await browser.evaluate("document.querySelector('#analyze-trade').disabled"), 'Analyze disabled after Clear Trade');
+    await screenshot('08-cleared-trade.png');
     if (catalogOnly) {
       report.result = 'pass';
       return;
     }
-    await browser.chooseValue('#team-a-team', 'DET');
-    await browser.choose('#team-a-player', 1, '');
+    await browser.chooseTeam('a', 'Detroit Lions');
+    await browser.chooseTeam('b', 'Denver Broncos');
+    await browser.choosePlayer('a', 0);
+    await browser.choose('#team-a-pick', 1, '');
+    await waitFor(() => panelText('a').then((text) => /Draft value:\s*sends 305 pts/.test(text)), 'Detroit pick in live trade');
 
     await browser.click('#analyze-trade');
     await waitFor(() => browser.text('#verdict-status').then((status) => status === 'Streaming'), 'streaming status', 10000);
-    await screenshot('08-streaming.png');
+    await screenshot('09-streaming.png');
     await waitFor(() => browser.text('#verdict-status').then((status) => status === 'Complete' || status === 'Error'), 'completed analysis', 180000);
     const verdictStatus = await browser.text('#verdict-status');
     const analysis = await browser.text('#verdict-analysis');
@@ -317,7 +388,7 @@ async function run(catalogOnly = false) {
     check(analysis && analysis.length > 100, 'Live analysis contains a substantial verdict');
     check(report.tradeResponses.some((response) => response.status === 200), 'Browser received successful trade stream');
     report.verdict = analysis;
-    await screenshot('09-complete.png');
+    await screenshot('10-complete.png');
 
     await stopProcess(state.backend);
     state.backend = startProcess(join(root, 'backend', '.venv', 'bin', 'uvicorn'), ['main:app', '--host', '127.0.0.1', '--port', '8000'], join(root, 'backend'), join(runDir, 'backend-error-case.log'), { ...process.env, OLLAMA_URL: 'http://127.0.0.1:1' });
@@ -325,7 +396,7 @@ async function run(catalogOnly = false) {
     await browser.click('#analyze-trade');
     await waitFor(() => browser.text('#verdict-status').then((status) => status === 'Error'), 'visible error state', 15000);
     check((await browser.text('#verdict-analysis')).includes('Could not reach Ollama'), 'Backend connection failure is explained in the UI');
-    await screenshot('10-error.png');
+    await screenshot('11-error.png');
     check(report.browserErrors.length === 0, `No browser exceptions or console errors: ${report.browserErrors.join('; ')}`);
 
     report.result = 'pass';

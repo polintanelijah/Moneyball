@@ -4,7 +4,7 @@ This map is the maintained source for the current user-facing web app. Run `node
 
 ## Baseline
 
-- Vite runs at `http://127.0.0.1:5173`, the managed API at `http://127.0.0.1:8000`, and Ollama serves `llama3.2:1b` at `http://127.0.0.1:11434`.
+- Vite runs at `http://127.0.0.1:5173`, the managed API at `http://127.0.0.1:8000`, and Ollama serves `llama3.1:8b` at `http://127.0.0.1:11434`.
 - Only the helper's temporary Chrome profile is driven. Refuse occupied app ports so another session is never shared.
 - The UI loads the 2026 roster from SQLite through `GET /api/catalog`. The contract table is empty, so cap figures are unavailable.
 - `catalog` mode checks the team and trade asset journeys without Ollama. `all` mode checks all four journeys and requires Ollama.

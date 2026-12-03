@@ -18,7 +18,7 @@ Preconditions: the live verdict journey has completed, and the helper owns the b
 
 - Run `node .codex/skills/verify/scripts/verify.mjs all`.
 - After the live verdict, the helper restarts only its own backend with `OLLAMA_URL=http://127.0.0.1:1`, then clicks `#analyze-trade` again.
-- The driver checks `#verdict-status` reads `Error`, confirms the message says Ollama could not be reached, and captures `10-error.png`.
+- The driver checks `#verdict-status` reads `Error`, confirms the message says Ollama could not be reached, and captures `11-error.png`.
 
 ## Gotchas
 

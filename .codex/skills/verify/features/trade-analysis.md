@@ -11,14 +11,14 @@ Users submit their selected trade and watch the model's verdict arrive increment
 
 ## How to get to it (user POV)
 
-Select Detroit and Denver, add at least one player, then choose **Analyze Trade Viability**.
+Select Detroit and Denver, add at least one player or draft pick (the driver adds both), then choose **Analyze Trade Viability**.
 
 ## Driving it with Chrome CDP
 
-Preconditions: Ollama serves `llama3.2:1b`; the verification-owned API and UI are healthy.
+Preconditions: Ollama serves `llama3.1:8b`; the verification-owned API and UI are healthy.
 
 - Run `node .codex/skills/verify/scripts/verify.mjs all`.
-- The driver clicks `#analyze-trade`, captures `08-streaming.png`, waits for `#verdict-status` to read `Complete`, and captures `09-complete.png`.
+- The driver clicks `#analyze-trade`, captures `09-streaming.png`, waits for `#verdict-status` to read `Complete`, and captures `10-complete.png`.
 - It records the `/api/trade` HTTP response and rendered verdict in `report.json`. Compare the prose to the chosen players and teams; report false positions, trade directions, or invented cap claims as a feature failure. The backend and Chrome logs remain beside the screenshots.
 
 ## Gotchas

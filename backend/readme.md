@@ -1,7 +1,7 @@
 # FastAPI + Ollama backend
 
 This is a small local API that sends trade data from the React frontend to
-Ollama. It uses `llama3.2:1b` by default. Set `OLLAMA_MODEL` to use another installed model.
+Ollama. It uses `llama3.1:8b` by default. Set `OLLAMA_MODEL` to use another installed model.
 
 `POST /api/trade` streams newline-delimited JSON events (`application/x-ndjson`).
 Each `delta` event contains a `content` fragment; the stream ends with a `done`
@@ -39,7 +39,7 @@ leaves those terms unknown. If the store is absent, `/api/trade` returns an NDJS
 2. Download the model:
 
    ```bash
-   ollama pull llama3.2:1b
+   ollama pull llama3.1:8b
    ```
 
 3. From the `backend` directory, create an environment and install packages:
