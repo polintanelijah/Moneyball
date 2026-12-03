@@ -54,9 +54,8 @@ class SuggestTests(unittest.IsolatedAsyncioTestCase):
             captured["system"] = system
             yield {"type": "done"}
 
-        catalog = dict(CATALOG, players=PLAYERS if players is None else players)
+        catalog = dict(CATALOG, players=PLAYERS if players is None else players, picks=PICKS)
         with patch.object(main, "load_catalog", return_value=catalog), \
-                patch.object(main, "load_picks", return_value=PICKS), \
                 patch.object(main, "find_contracts", contracts or (lambda players: [f"Player: {p.name}." for p in players])), \
                 patch.object(main, "stream_trade", fake_stream):
             response = await self._request("POST", "/api/suggest", json={"teamId": "DET"})
@@ -102,8 +101,15 @@ class SuggestTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(ollama.httpx, "AsyncClient", side_effect=lambda **kw: client_type(transport=transport, **kw)):
             [e async for e in ollama.stream_trade("p")]
             [e async for e in ollama.stream_trade("p", system="custom")]
-        self.assertEqual(requests[0]["messages"][0]["content"], ollama.TRADE_SYSTEM_PROMPT)
-        self.assertTrue(ollama.TRADE_SYSTEM_PROMPT.startswith("You are an NFL trade analysis assistant."))
+        self.assertEqual(requests[0]["messages"][0]["content"], (
+            "You are an NFL trade analysis assistant. "
+            "Factor in salary cap implications when possible and evaluate "
+            "real-world player value based on positional importance, "
+            "starter vs. depth role, contract value, and age/longevity. "
+            "Keep track of which team sends which players and which team "
+            "receives them, and do not call a trade acceptable if the "
+            "asset value is clearly lopsided."
+        ))
         self.assertEqual(requests[1]["messages"][0]["content"], "custom")
 
 

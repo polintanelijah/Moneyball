@@ -12,6 +12,7 @@ const TRADE_API_URL = import.meta.env.VITE_TRADE_API_URL || '/api/trade';
 export default function App() {
   const [showLanding, setShowLanding] = useState(true);
   const [activeView, setActiveView] = useState('simulator');
+  const [ideasOpened, setIdeasOpened] = useState(false);
   const [teams, setTeams] = useState([]);
   const [players, setPlayers] = useState([]);
   const [picks, setPicks] = useState([]);
@@ -185,7 +186,7 @@ export default function App() {
             <button
               type="button"
               id="toggle-trade-ideas"
-              onClick={() => setActiveView('ideas')}
+              onClick={() => { setIdeasOpened(true); setActiveView('ideas'); }}
               className="flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-xl border transition-all cursor-pointer bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200"
             >
               <Lightbulb className="w-4 h-4" />
@@ -204,22 +205,25 @@ export default function App() {
         )}
       </header>
 
-      {activeView === 'positions' ? (
-        <PositionGlossary onBack={() => setActiveView('simulator')} />
-      ) : activeView === 'ideas' ? (
+      {catalogLoading && <p role="status" className="text-sm text-slate-400">Loading teams and players...</p>}
+      {catalogError && <p role="alert" className="text-sm text-red-400">{catalogError} Make sure the FastAPI backend is running on port 8000.</p>}
+      {!catalogLoading && !catalogError && players.length === 0 && (
+        <p role="status" className="text-sm text-amber-300">The database has no players yet. Import a roster to add player choices.</p>
+      )}
+
+      {ideasOpened && (
         <TradeIdeas
           teams={teams}
           disabled={catalogLoading || Boolean(catalogError)}
+          hidden={activeView !== 'ideas'}
           onBack={() => setActiveView('simulator')}
         />
-      ) : (
-        <>
-          {catalogLoading && <p role="status" className="text-sm text-slate-400">Loading teams and players...</p>}
-          {catalogError && <p role="alert" className="text-sm text-red-400">{catalogError} Make sure the FastAPI backend is running on port 8000.</p>}
-          {!catalogLoading && !catalogError && players.length === 0 && (
-            <p role="status" className="text-sm text-amber-300">The database has no players yet. Import a roster to add player choices.</p>
-          )}
+      )}
 
+      {activeView === 'positions' ? (
+        <PositionGlossary onBack={() => setActiveView('simulator')} />
+      ) : activeView === 'ideas' ? null : (
+        <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <TeamPanel
               label="Team A"

@@ -39,8 +39,9 @@ at that position, the league average, and the difference. Need reflects roster
 depth, not player quality. An unknown team id returns 404.
 
 `POST /api/suggest` takes `{"teamId": "DET"}` and streams trade ideas in the same
-NDJSON events as `/api/trade` (`delta`, then `done` or `error`). Suggestions only
-use real players from other teams and the team's own picks. An unknown team id
+NDJSON events as `/api/trade` (`delta`, then `done` or `error`). The prompt limits
+suggestions to real players from other teams and the team's own picks (only
+those are listed as candidates); this is not enforced in code. An unknown team id
 returns 404.
 
 ## One-time setup

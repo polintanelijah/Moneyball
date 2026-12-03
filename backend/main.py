@@ -11,7 +11,7 @@ from ollama import stream_trade
 from catalog import load_catalog
 from contracts import find_contracts
 from needs import position_needs, trade_candidates
-from picks import load_picks, resolve_picks
+from picks import resolve_picks
 from suggest_prompt import SUGGEST_SYSTEM_PROMPT, build_suggestion_prompt
 
 app = FastAPI(title="NFL GM Simulator API")
@@ -51,13 +51,7 @@ async def suggest(request: SuggestRequest):
         top_needs = position_needs(catalog_data["players"], team["id"])[:3]
         candidates = trade_candidates(catalog_data["players"], team["id"], [need["position"] for need in top_needs])
 
-        try:
-            all_picks = await to_thread.run_sync(load_picks)
-        except Exception as exc:
-            logging.exception("Draft pick lookup failed")
-            yield json.dumps({"type": "error", "message": f"Draft pick lookup failed: {exc}"}) + "\n"
-            return
-        own_picks = [pick for pick in all_picks if pick["team"] == team["id"]]
+        own_picks = [pick for pick in catalog_data["picks"] if pick["team"] == team["id"]]
 
         try:
             contracts = await to_thread.run_sync(find_contracts, [Player(**candidate) for candidate in candidates])

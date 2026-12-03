@@ -32,8 +32,9 @@ project root.
 The **Trade Ideas** page (header button) lets you pick a team and see its roster
 need at five positions: the team's player count against the league average, and
 the gap between them. Need is based on roster depth, not player quality. **Get
-Trade Ideas** then asks the model for suggestions, which only use real players
-from other teams and the chosen team's own draft picks.
+Trade Ideas** then asks the model for suggestions, and the prompt limits them to real
+players from other teams and the chosen team's own draft picks (the page only
+lists those as candidates).
 
 - `GET /api/needs/{teamId}` returns the team and its five position needs.
 - `POST /api/suggest` with `{"teamId": "DET"}` streams the suggestions.

@@ -16,7 +16,7 @@ function gapStyle(gap) {
   return GAP_STYLES.zero;
 }
 
-export default function TradeIdeas({ teams, disabled, onBack }) {
+export default function TradeIdeas({ teams, disabled, hidden = false, onBack }) {
   const [teamId, setTeamId] = useState('');
   const [needs, setNeeds] = useState(null);
   const [needsError, setNeedsError] = useState('');
@@ -106,7 +106,7 @@ export default function TradeIdeas({ teams, disabled, onBack }) {
       : 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
 
   return (
-    <section className="space-y-6">
+    <section hidden={hidden} className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
           <Lightbulb className="w-5 h-5 text-blue-500" /> Trade Ideas
