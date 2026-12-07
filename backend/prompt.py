@@ -13,23 +13,26 @@ def build_trade_prompt(trade, contracts=(), team_a_picks=(), team_b_picks=()):
     def money(value):
         return f"${value:,.0f}" if value is not None else "unknown"
 
-    def side_assets(players, picks):
-        lines = [f"- {p.name}, {p.position}, cap hit {money(p.capHit)}" for p in players]
-        lines += [pick_line(pick) for pick in picks]
-        return "\n".join(lines) or "nothing"
+    def side_assets(players, picks, sender, receiver):
+        lines = [
+            f"  - {p.name} ({p.position}, cap hit {money(p.capHit)}) — moving FROM {sender} TO {receiver}"
+            for p in players
+        ]
+        lines += [f"  {pick_line(pick)} — moving FROM {sender} TO {receiver}" for pick in picks]
+        return "\n".join(lines) or "  - nothing"
 
     def pick_total(picks):
         return round(sum(pick["hillValue"] or 0 for pick in picks))
 
-    team_a_assets = side_assets(trade.teamAPlayers, team_a_picks)
-    team_b_assets = side_assets(trade.teamBPlayers, team_b_picks)
+    team_a_assets = side_assets(trade.teamAPlayers, team_a_picks, trade.teamA.name, trade.teamB.name)
+    team_b_assets = side_assets(trade.teamBPlayers, team_b_picks, trade.teamB.name, trade.teamA.name)
 
     pick_value_block = ""
     if team_a_picks or team_b_picks:
         pick_value_block = f"""DRAFT PICK VALUE (Rich Hill chart):
 - {trade.teamA.name} draft value sent: {pick_total(team_a_picks)} pts
 - {trade.teamB.name} draft value sent: {pick_total(team_b_picks)} pts
-- Pick slots are projected mid-round because the draft order is not known yet, and 2028 picks are more uncertain.
+- Pick slots are projected mid-slot within each round because the draft order is not known yet, and 2028 picks are more uncertain.
 
 """
 
@@ -40,11 +43,12 @@ You are an NFL general manager assistant.
 
 Analyze this proposed trade.
 
-TRADE DETAILS:
-- {trade.teamA.name} SENDS: {team_a_assets}
-- {trade.teamA.name} RECEIVES: {team_b_assets}
-- {trade.teamB.name} SENDS: {team_b_assets}
-- {trade.teamB.name} RECEIVES: {team_a_assets}
+TRADE DETAILS (read directions carefully):
+1. {trade.teamA.name} SENDS to {trade.teamB.name} (so {trade.teamB.name} RECEIVES):
+{team_a_assets}
+
+2. {trade.teamB.name} SENDS to {trade.teamA.name} (so {trade.teamA.name} RECEIVES):
+{team_b_assets}
 
 Current cap space and financial status:
 
@@ -71,7 +75,7 @@ Do not invent contract numbers or statistics that were not provided.
 Format your response using the exact markdown headings below: 
 
 ### Executive Verdict
-- **VERDICT: [Choose EXACTLY ONE: ACCEPTABLE | REJECTED] **
+- **VERDICT: [Choose EXACTLY ONE: ACCEPTABLE | REJECTED]**
 - **Summary**: Provide a 1-2 sentence quick summary declaring whether this trade is balanced, realistic, or heavily favors one side, to justify the decision of ACCEPTABLE or REJECTED.
 
 ### Salary Cap Impact
@@ -92,6 +96,7 @@ Format your response using the exact markdown headings below:
 - **Conclusion**: Then, provide a 3 sentence summary on final thoughts.
 
 RULES:
+- Follow the exact trade directions in TRADE DETAILS; never flip which team is sending or receiving a player or draft pick.
 - Do not invent contract numbers or statistics that were not provided.
 - Keep bullet points concise and easy to skim.
 - Use bold text for team names and key player names.
