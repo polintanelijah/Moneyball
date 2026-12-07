@@ -4,13 +4,11 @@ from collections import Counter
 def _league_averages(players):
     num_teams = len({player["team"] for player in players})
     league_counts = Counter(player["position"] for player in players)
-    return {
-        position: round(count / num_teams, 1) for position, count in league_counts.items()
-    }
+    return {position: count / num_teams for position, count in league_counts.items()}
 
 
 def position_needs(players, team):
-    averages = _league_averages(players)
+    averages = {position: round(average, 1) for position, average in _league_averages(players).items()}
     team_counts = Counter(
         player["position"] for player in players if player["team"] == team
     )

@@ -79,8 +79,17 @@ class TradeCandidatesTests(unittest.TestCase):
         )
 
     def test_no_surplus_team_returns_empty_list(self):
-        result = trade_candidates(base_league(), "DET", ["TE", "QB"])
+        # Every team has exactly one QB, so nobody is above the league average.
+        result = trade_candidates(base_league(), "DET", ["QB"])
         self.assertEqual(result, [])
+
+    def test_team_just_above_unrounded_average_is_a_candidate(self):
+        # 31 TE across 32 teams: the true average is 0.97, which displays as 1.0.
+        # Teams with one TE are above the true average, so they have surplus.
+        result = trade_candidates(base_league(), "DET", ["TE"], per_position=4)
+        self.assertEqual(len(result), 4)
+        self.assertTrue(all(item["position"] == "TE" for item in result))
+        self.assertNotIn("DET", {item["team"] for item in result})
 
     def test_positions_are_grouped_in_given_order(self):
         players = self.league_with_te_surplus() + [
