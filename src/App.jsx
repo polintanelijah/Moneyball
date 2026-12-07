@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import TeamPanel from './components/TeamPanel';
 import PositionGlossary from './components/PositionGlossary';
 import TradeIdeas from './components/TradeIdeas';
 import { ArrowRightLeft, BookOpen, Lightbulb, RotateCcw, Sparkles } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
-import { readTradeStream } from './utils/tradeStream';
+import { appendAnalysis, readTradeStream } from './utils/tradeStream';
 import { hasTradeAssets } from './utils/picks';
 
 const TRADE_API_URL = import.meta.env.VITE_TRADE_API_URL || '/api/trade';
@@ -25,6 +25,7 @@ export default function App() {
   const [teamAPicks, setTeamAPicks] = useState([]);
   const [teamBPicks, setTeamBPicks] = useState([]);
   const [loading, setLoading] = useState(false);
+  const tradeController = useRef(null);
   const [verdict, setVerdict] = useState(null);
 
   useEffect(() => {
@@ -57,18 +58,25 @@ export default function App() {
   const canAnalyze = Boolean(teamAId) && Boolean(teamBId) && teamAId !== teamBId &&
     hasTradeAssets({ teamAPlayers, teamBPlayers, teamAPicks, teamBPicks }) && !loading;
 
+  const resetVerdict = () => {
+    tradeController.current?.abort();
+    tradeController.current = null;
+    setVerdict(null);
+    setLoading(false);
+  };
+
   const selectTeamA = (id) => {
     setTeamAId(id);
     setTeamAPlayers([]);
     setTeamAPicks([]);
-    setVerdict(null);
+    resetVerdict();
   };
 
   const selectTeamB = (id) => {
     setTeamBId(id);
     setTeamBPlayers([]);
     setTeamBPicks([]);
-    setVerdict(null);
+    resetVerdict();
   };
 
   const handleClearTrade = () => {
@@ -79,7 +87,7 @@ export default function App() {
     setTeamBPlayers([]);
     setTeamAPicks([]);
     setTeamBPicks([]);
-    setVerdict(null);
+    resetVerdict();
   };
 
   const hasTradeState = Boolean(
@@ -89,6 +97,9 @@ export default function App() {
 
   const handleAnalyzeTrade = async () => {
     if (!canAnalyze) return;
+    tradeController.current?.abort();
+    const controller = new AbortController();
+    tradeController.current = controller;
     setLoading(true);
     setVerdict(null);
 
@@ -107,6 +118,7 @@ export default function App() {
           teamAPickIds: teamAPicks.map(p => p.id),
           teamBPickIds: teamBPicks.map(p => p.id),
         }),
+        signal: controller.signal,
       });
 
       if (!response.ok) {
@@ -116,10 +128,13 @@ export default function App() {
 
       setVerdict({ status: 'Streaming', analysis: '' });
       await readTradeStream(response.body, (content) => {
-        setVerdict(previous => ({ status: 'Streaming', analysis: previous.analysis + content }));
+        if (controller.signal.aborted) return;
+        setVerdict(previous => appendAnalysis(previous, content));
       });
+      if (controller.signal.aborted) return;
       setVerdict(previous => ({ ...previous, status: 'Complete' }));
     } catch (error) {
+      if (controller.signal.aborted) return;
       const message = error instanceof TypeError
         ? 'Could not reach the FastAPI backend. Make sure it is running on port 8000.'
         : error.message;
@@ -130,7 +145,10 @@ export default function App() {
           : message,
       }));
     } finally {
-      setLoading(false);
+      if (tradeController.current === controller) {
+        tradeController.current = null;
+        setLoading(false);
+      }
     }
   };
 
@@ -233,13 +251,13 @@ export default function App() {
               disabled={catalogLoading || Boolean(catalogError)}
               availablePlayers={availableTeamAPlayers}
               selectedPlayers={teamAPlayers}
-              onAddPlayer={(p) => { setTeamAPlayers([...teamAPlayers, p]); setVerdict(null); }}
-              onRemovePlayer={(id) => { setTeamAPlayers(teamAPlayers.filter(p => p.id !== id)); setVerdict(null); }}
+              onAddPlayer={(p) => { setTeamAPlayers([...teamAPlayers, p]); resetVerdict(); }}
+              onRemovePlayer={(id) => { setTeamAPlayers(teamAPlayers.filter(p => p.id !== id)); resetVerdict(); }}
               incomingPlayers={teamBPlayers}
               availablePicks={availableTeamAPicks}
               selectedPicks={teamAPicks}
-              onAddPick={(p) => { setTeamAPicks([...teamAPicks, p]); setVerdict(null); }}
-              onRemovePick={(id) => { setTeamAPicks(teamAPicks.filter(p => p.id !== id)); setVerdict(null); }}
+              onAddPick={(p) => { setTeamAPicks([...teamAPicks, p]); resetVerdict(); }}
+              onRemovePick={(id) => { setTeamAPicks(teamAPicks.filter(p => p.id !== id)); resetVerdict(); }}
               incomingPicks={teamBPicks}
             />
 
@@ -251,13 +269,13 @@ export default function App() {
               disabled={catalogLoading || Boolean(catalogError)}
               availablePlayers={availableTeamBPlayers}
               selectedPlayers={teamBPlayers}
-              onAddPlayer={(p) => { setTeamBPlayers([...teamBPlayers, p]); setVerdict(null); }}
-              onRemovePlayer={(id) => { setTeamBPlayers(teamBPlayers.filter(p => p.id !== id)); setVerdict(null); }}
+              onAddPlayer={(p) => { setTeamBPlayers([...teamBPlayers, p]); resetVerdict(); }}
+              onRemovePlayer={(id) => { setTeamBPlayers(teamBPlayers.filter(p => p.id !== id)); resetVerdict(); }}
               incomingPlayers={teamAPlayers}
               availablePicks={availableTeamBPicks}
               selectedPicks={teamBPicks}
-              onAddPick={(p) => { setTeamBPicks([...teamBPicks, p]); setVerdict(null); }}
-              onRemovePick={(id) => { setTeamBPicks(teamBPicks.filter(p => p.id !== id)); setVerdict(null); }}
+              onAddPick={(p) => { setTeamBPicks([...teamBPicks, p]); resetVerdict(); }}
+              onRemovePick={(id) => { setTeamBPicks(teamBPicks.filter(p => p.id !== id)); resetVerdict(); }}
               incomingPicks={teamAPicks}
             />
           </div>

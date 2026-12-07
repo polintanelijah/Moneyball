@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readTradeStream } from './tradeStream.js';
+import { appendAnalysis, readTradeStream } from './tradeStream.js';
 
 function streamFromParts(parts) {
   const encoder = new TextEncoder();
@@ -38,4 +38,15 @@ test('rejects a stream that ends without a completion event', async () => {
     readTradeStream(streamFromParts(['{"type":"delta","content":"Partial"}\n']), () => {}),
     /ended before the trade analysis completed/,
   );
+});
+
+test('appendAnalysis adds streamed text to the current verdict', () => {
+  assert.deepEqual(
+    appendAnalysis({ status: 'Streaming', analysis: 'Hello' }, ' world'),
+    { status: 'Streaming', analysis: 'Hello world' },
+  );
+});
+
+test('appendAnalysis ignores text that arrives after the verdict was cleared', () => {
+  assert.equal(appendAnalysis(null, 'late text'), null);
 });

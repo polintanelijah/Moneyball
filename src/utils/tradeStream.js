@@ -47,3 +47,8 @@ export async function readTradeStream(body, onDelta) {
     reader.releaseLock();
   }
 }
+
+export function appendAnalysis(previous, content) {
+  if (!previous) return previous;
+  return { status: 'Streaming', analysis: previous.analysis + content };
+}
