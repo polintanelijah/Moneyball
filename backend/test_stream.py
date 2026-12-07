@@ -43,6 +43,43 @@ class TradeStreamTests(unittest.IsolatedAsyncioTestCase):
             events = [event async for event in ollama.stream_trade("Test prompt")]
         self.assertEqual(events, [{"type": "error", "message": "model not found"}])
 
+    async def _events_with_transport_error(self, error_type):
+        client_type = httpx.AsyncClient
+
+        def fail(request):
+            raise error_type("simulated", request=request)
+
+        transport = httpx.MockTransport(fail)
+        with patch.object(ollama.httpx, "AsyncClient", side_effect=lambda **kwargs: client_type(transport=transport, **kwargs)):
+            return [event async for event in ollama.stream_trade("Test prompt")]
+
+    async def test_slow_model_timeout_is_not_reported_as_unreachable(self):
+        events = await self._events_with_transport_error(httpx.ReadTimeout)
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["type"], "error")
+        self.assertNotIn("Could not reach", events[0]["message"])
+        self.assertIn("took too long", events[0]["message"])
+
+    async def test_connection_refused_is_reported_as_unreachable(self):
+        events = await self._events_with_transport_error(httpx.ConnectError)
+        self.assertEqual(events, [{"type": "error", "message": "Could not reach Ollama. Make sure Ollama is running."}])
+
+    async def test_client_waits_long_enough_for_a_cold_model_load(self):
+        # A cold load plus prompt evaluation took over 120s on a 16 GB laptop.
+        captured = {}
+        client_type = httpx.AsyncClient
+        transport = httpx.MockTransport(lambda request: httpx.Response(200, text='{"message":{"content":""},"done":true}\n'))
+
+        def make_client(**kwargs):
+            captured.update(kwargs)
+            return client_type(transport=transport, **kwargs)
+
+        with patch.object(ollama.httpx, "AsyncClient", side_effect=make_client):
+            [event async for event in ollama.stream_trade("Test prompt")]
+        timeout = httpx.Timeout(captured["timeout"])
+        self.assertGreaterEqual(timeout.read, 300)
+        self.assertLessEqual(timeout.connect, 10)
+
     async def test_trade_endpoint_returns_ndjson_events(self):
         async def fake_stream(prompt):
             self.assertIn("Detroit Lions", prompt)
