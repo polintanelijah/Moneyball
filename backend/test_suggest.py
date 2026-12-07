@@ -101,15 +101,7 @@ class SuggestTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(ollama.httpx, "AsyncClient", side_effect=lambda **kw: client_type(transport=transport, **kw)):
             [e async for e in ollama.stream_trade("p")]
             [e async for e in ollama.stream_trade("p", system="custom")]
-        self.assertEqual(requests[0]["messages"][0]["content"], (
-            "You are an NFL trade analysis assistant. "
-            "Factor in salary cap implications when possible and evaluate "
-            "real-world player value based on positional importance, "
-            "starter vs. depth role, contract value, and age/longevity. "
-            "Keep track of which team sends which players and which team "
-            "receives them, and do not call a trade acceptable if the "
-            "asset value is clearly lopsided."
-        ))
+        self.assertEqual(requests[0]["messages"][0]["content"], ollama.TRADE_SYSTEM_PROMPT)
         self.assertEqual(requests[1]["messages"][0]["content"], "custom")
 
 

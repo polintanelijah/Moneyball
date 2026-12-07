@@ -74,9 +74,13 @@ Do not invent contract numbers or statistics that were not provided.
 
 Format your response using the exact markdown headings below: 
 
+### Trade Recap
+- **{trade.teamA.name} Acquire**: [List the exact players and draft picks from item 2 above]
+- **{trade.teamB.name} Acquire**: [List the exact players and draft picks from item 1 above]
+
 ### Executive Verdict
 - **VERDICT: [Choose EXACTLY ONE: ACCEPTABLE | REJECTED]**
-- **Summary**: Provide a 1-2 sentence quick summary declaring whether this trade is balanced, realistic, or heavily favors one side, to justify the decision of ACCEPTABLE or REJECTED.
+- **Summary**: Based strictly on the Trade Recap above, provide a 1-2 sentence quick summary declaring whether this trade is balanced, realistic, or heavily favors one side, to justify the decision of ACCEPTABLE or REJECTED.
 
 ### Salary Cap Impact
 - **{trade.teamA.name}**: [Analyze immediate cap hits and long-term financial viability]
@@ -97,9 +101,10 @@ Format your response using the exact markdown headings below:
 
 RULES:
 - Follow the exact trade directions in TRADE DETAILS; never flip which team is sending or receiving a player or draft pick.
+- Your Executive Verdict, Salary Cap Impact, Benefits & Risks, and Final Conclusion must match the exact asset ownership in Trade Recap.
 - Do not invent contract numbers or statistics that were not provided.
 - Keep bullet points concise and easy to skim.
 - Use bold text for team names and key player names.
-- Do not skip any of the 5 sections outlined above.
+- Do not skip any of the sections outlined above.
 - Must make final decision, either ACCEPTABLE or REJECTED.
 """

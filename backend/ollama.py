@@ -15,9 +15,10 @@ TRADE_SYSTEM_PROMPT = (
     "Factor in salary cap implications when possible and evaluate "
     "real-world player value based on positional importance, "
     "starter vs. depth role, contract value, and age/longevity. "
-    "Keep track of which team sends which players and which team "
-    "receives them, and do not call a trade acceptable if the "
-    "asset value is clearly lopsided."
+    "In TRADE DETAILS, item 1 lists what Team A sends and Team B acquires; "
+    "item 2 lists what Team B sends and Team A acquires. "
+    "Never put both players on the same team, and do not call a trade "
+    "acceptable if the asset value is clearly lopsided."
 )
 
 
@@ -32,13 +33,13 @@ async def stream_trade(prompt: str, system: str = TRADE_SYSTEM_PROMPT):
             },
             {
                 "role": "user",
-                "content": prompt
-            }
-
+                "content": prompt,
+            },
         ],
         "options": {
-            "temperature": 0.0
-        }
+            "temperature": 0.0,
+            "num_ctx": 8192,
+        },
     }
 
     try:
