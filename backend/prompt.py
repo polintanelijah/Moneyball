@@ -96,17 +96,20 @@ Begin your response with Executive Verdict and use the headings below.
 - **Summary**: Based strictly on the Trade Recap above, provide a 1-2 sentence quick summary declaring whether this trade is balanced, realistic, or heavily favors one side, to justify the decision of ACCEPTABLE or REJECTED.
 
 ### Salary Cap Impact
-- **{trade.teamA.name}**: [State current cap SPACE from the evidence and cite its source. Exact post-trade charges are unknown.]
-- **{trade.teamB.name}**: [State current cap SPACE from the evidence and cite its source. Exact post-trade charges are unknown.]
+- **{trade.teamA.name}**: [State current cap SPACE from the evidence and cite its source. State name and cap of outgoing player(s) and cite its source. State name and cap of incoming player(s) and cite its source. Do not analyze how the team's salary cap will be impacted, exact post-trade charges are unknown.]
+- **{trade.teamB.name}**: [State current cap SPACE from the evidence and cite its source. State name and cap of outgoing player(s) and cite its source. State name and cap of incoming player(s) and cite its source. Do not analyze how the team's salary cap will be impacted, exact post-trade charges are unknown.]
+Within this section, outgoing salaries for team a should match incoming salaries for team b. And, outgoing salaries for team b should match incoming salaries for team a.
 
-### Player & Positional Value
-- [State only supplied player positions and roster counts with source labels. Talent, age, experience and starter status are unknown.]
+### Player & Positional Value (Player's New Team)
+- [For each team, state their newly acquired player's positions (based on the trade recap) and the team's roster count for that position with source labels. Compare the roster count with league average for that position, with source labels. Talent, age, experience and starter status are unknown.]
 
 ### Benefits & Risks
+In this section, end every single benefit and risk line with an appropriate source label.
 - **{trade.teamA.name} Benefits**: 
 - **{trade.teamA.name} Risks**: 
 - **{trade.teamB.name} Benefits**: 
 - **{trade.teamB.name} Risks**: 
+
 
 ### Final Conclusion
 - **FINAL DECISION: [Choose exactly ONE: ACCEPTABLE | REJECTED]**
