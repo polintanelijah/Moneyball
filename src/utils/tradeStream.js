@@ -1,4 +1,4 @@
-export async function readTradeStream(body, onDelta) {
+export async function readTradeStream(body, onDelta, onSources = () => {}) {
   if (!body) {
     throw new Error('The backend did not return a response stream.');
   }
@@ -32,6 +32,11 @@ export async function readTradeStream(body, onDelta) {
 
         if (event.type === 'delta' && typeof event.content === 'string') {
           onDelta(event.content);
+        } else if (event.type === 'sources' && Array.isArray(event.sources)
+          && typeof event.indexedAt === 'string'
+          && event.sources.every(source => source && ['id', 'documentId', 'title', 'source', 'url', 'text']
+            .every(key => typeof source[key] === 'string'))) {
+          onSources(event);
         } else if (event.type === 'done') {
           return;
         } else if (event.type === 'error') {
@@ -50,5 +55,5 @@ export async function readTradeStream(body, onDelta) {
 
 export function appendAnalysis(previous, content) {
   if (!previous) return previous;
-  return { status: 'Streaming', analysis: previous.analysis + content };
+  return { ...previous, status: 'Streaming', analysis: previous.analysis + content };
 }

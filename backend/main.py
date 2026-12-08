@@ -5,13 +5,12 @@ from anyio import to_thread
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
 
-from schemas import Player, SuggestRequest, TradeRequest
-from prompt import build_trade_prompt
+from schemas import SuggestRequest, TradeRequest
+from prompt import build_trade_prompt, trade_recap
 from ollama import stream_trade
 from catalog import load_catalog
-from contracts import find_contracts
-from needs import position_needs, trade_candidates
-from picks import resolve_picks
+from needs import position_needs
+from rag import Retriever, check_prompt
 from suggest_prompt import SUGGEST_SYSTEM_PROMPT, build_suggestion_prompt
 
 app = FastAPI(title="NFL GM Simulator API")
@@ -25,6 +24,15 @@ def home():
 @app.get("/api/catalog")
 def catalog():
     return load_catalog()
+
+
+@app.get("/api/rag/status")
+def rag_status():
+    try:
+        retriever = Retriever()
+        return {"ready": True, **retriever.manifest}
+    except ValueError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
 def _find_team(catalog_data, team_id):
@@ -48,20 +56,21 @@ async def suggest(request: SuggestRequest):
     team = _find_team(catalog_data, request.teamId)
 
     async def events():
-        top_needs = position_needs(catalog_data["players"], team["id"])[:3]
-        candidates = trade_candidates(catalog_data["players"], team["id"], [need["position"] for need in top_needs])
-
-        own_picks = [pick for pick in catalog_data["picks"] if pick["team"] == team["id"]]
-
         try:
-            contracts = await to_thread.run_sync(find_contracts, [Player(**candidate) for candidate in candidates])
-        except Exception as exc:
-            if not isinstance(exc, FileNotFoundError):
-                logging.exception("Contract lookup failed")
-            yield json.dumps({"type": "error", "message": f"Contract lookup failed: {exc}"}) + "\n"
+            team_data, top_needs, candidates, own_picks, evidence = await to_thread.run_sync(
+                lambda: Retriever().suggestions(team["id"])
+            )
+            prompt = check_prompt(build_suggestion_prompt(
+                team_data["name"], top_needs, candidates, evidence.text, own_picks
+            ))
+        except ValueError as exc:
+            yield json.dumps({"type": "error", "message": str(exc)}) + "\n"
             return
-
-        prompt = build_suggestion_prompt(team["name"], top_needs, candidates, contracts, own_picks)
+        except Exception:
+            logging.exception("RAG suggestion retrieval failed")
+            yield json.dumps({"type": "error", "message": "Could not retrieve trade evidence. Check the RAG index and server logs."}) + "\n"
+            return
+        yield json.dumps(evidence.event()) + "\n"
         async for event in stream_trade(prompt, system=SUGGEST_SYSTEM_PROMPT):
             yield json.dumps(event) + "\n"
 
@@ -76,26 +85,19 @@ async def suggest(request: SuggestRequest):
 async def trade(request: TradeRequest):
     async def events():
         try:
-            team_a_picks = await to_thread.run_sync(resolve_picks, request.teamAPickIds, request.teamA.id)
-            team_b_picks = await to_thread.run_sync(resolve_picks, request.teamBPickIds, request.teamB.id)
+            resolved, team_a_picks, team_b_picks, evidence = await to_thread.run_sync(
+                lambda: Retriever().trade(request)
+            )
+            prompt = check_prompt(build_trade_prompt(resolved, evidence.text, team_a_picks, team_b_picks))
         except ValueError as exc:
             yield json.dumps({"type": "error", "message": str(exc)}) + "\n"
             return
-        except Exception as exc:
-            logging.exception("Draft pick lookup failed")
-            yield json.dumps({"type": "error", "message": f"Draft pick lookup failed: {exc}"}) + "\n"
+        except Exception:
+            logging.exception("RAG trade retrieval failed")
+            yield json.dumps({"type": "error", "message": "Could not retrieve trade evidence. Check the RAG index and server logs."}) + "\n"
             return
-
-        try:
-            players = request.teamAPlayers + request.teamBPlayers
-            contracts = await to_thread.run_sync(find_contracts, players)
-        except Exception as exc:
-            if not isinstance(exc, FileNotFoundError):
-                logging.exception("Contract lookup failed")
-            yield json.dumps({"type": "error", "message": f"Contract lookup failed: {exc}"}) + "\n"
-            return
-
-        prompt = build_trade_prompt(request, contracts, team_a_picks, team_b_picks)
+        yield json.dumps(evidence.event()) + "\n"
+        yield json.dumps({"type": "delta", "content": trade_recap(resolved, team_a_picks, team_b_picks)}) + "\n"
         async for event in stream_trade(prompt):
             yield json.dumps(event) + "\n"
 

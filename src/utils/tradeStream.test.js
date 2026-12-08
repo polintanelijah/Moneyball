@@ -50,3 +50,22 @@ test('appendAnalysis adds streamed text to the current verdict', () => {
 test('appendAnalysis ignores text that arrives after the verdict was cleared', () => {
   assert.equal(appendAnalysis(null, 'late text'), null);
 });
+
+test('delivers sources before deltas and keeps them as text arrives', async () => {
+  const source = { id: 'S1', documentId: 'player:1', title: 'Player', source: 'SQLite', url: 'https://example.com', text: 'Cap hit unknown' };
+  const evidence = { type: 'sources', sources: [source], indexedAt: '2026-12-07' };
+  const received = [];
+  await readTradeStream(streamFromParts([
+    JSON.stringify(evidence) + '\n',
+    '{"type":"delta","content":"Answer [S1]"}\n{"type":"done"}\n',
+  ]), content => received.push(content), event => received.push(event));
+  assert.deepEqual(received, [evidence, 'Answer [S1]']);
+  const previous = { status: 'Streaming', analysis: '', sources: [source], indexedAt: evidence.indexedAt };
+  assert.deepEqual(appendAnalysis(previous, 'Answer'), { ...previous, analysis: 'Answer' });
+});
+
+test('rejects malformed evidence', async () => {
+  await assert.rejects(readTradeStream(streamFromParts([
+    '{"type":"sources","sources":[null],"indexedAt":"today"}\n',
+  ]), () => {}), /invalid response/);
+});

@@ -1,0 +1,53 @@
+{
+  "result": "pass",
+  "runDir": "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-37-50-837Z",
+  "checks": [
+    "App heading rendered",
+    "All 32 teams are selectable",
+    "Analyze disabled before assets are selected",
+    "Analyze disabled for the same franchise",
+    "Both roster selectors open",
+    "Both teams have full player lists",
+    "Analyze disabled without a player",
+    "Detroit player appears in outgoing assets",
+    "Detroit cap display matches catalog arithmetic",
+    "Analyze enabled with a player",
+    "Denver player appears in outgoing assets",
+    "Denver cap display matches catalog arithmetic",
+    "Missing player cap hit makes the estimate unavailable",
+    "Draft pick value appears in the sending total",
+    "Removing Detroit player removes the asset",
+    "Seattle roster is selectable",
+    "Changing teams clears outgoing players",
+    "Changing teams clears outgoing draft picks",
+    "Draft pick total resets after changing teams",
+    "Clear Trade removes draft picks",
+    "Clear Trade removes players",
+    "Analyze disabled after Clear Trade",
+    "Needs table lists five positions",
+    "Team A survives the Trade Ideas view"
+  ],
+  "screenshots": [
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-37-50-837Z/01-empty.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-37-50-837Z/02-teams.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-37-50-837Z/03-player-a.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-37-50-837Z/04-missing-cap.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-37-50-837Z/04-two-sided-trade.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-37-50-837Z/05-draft-pick.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-37-50-837Z/06-removed-player.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-37-50-837Z/07-seattle-roster.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-37-50-837Z/08-cleared-trade.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-37-50-837Z/09-trade-ideas.png"
+  ],
+  "browserErrors": [],
+  "tradeResponses": [],
+  "doctor": {
+    "api": "http://127.0.0.1:8000",
+    "ui": "http://127.0.0.1:5173",
+    "ollamaModel": null,
+    "managedPids": [
+      54141,
+      54142
+    ]
+  }
+}

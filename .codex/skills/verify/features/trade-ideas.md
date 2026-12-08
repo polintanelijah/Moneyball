@@ -7,7 +7,7 @@ Users see where a team is thin compared with the league and can ask for trade id
 - `ideas-open`: the header's Trade Ideas button opens the page.
 - `ideas-needs`: choosing a team shows a five-row table of roster depth against the league average, with the gap per position.
 - `ideas-state-kept`: going back returns to the trade builder with Team A still selected.
-- `ideas-suggest`: Get Trade Ideas streams suggestions with a Streaming, Complete or Error status (live model only, not driven by the helper).
+- `ideas-suggest`: Get Trade Ideas streams suggestions with a Streaming, Complete or Error status (live model, exercised in all mode).
 
 ## How to get to it (user POV)
 
@@ -23,6 +23,6 @@ Preconditions: the managed API and UI are healthy. No Ollama is needed for the s
 
 ## Gotchas
 
-- The driver never calls `POST /api/suggest`, so `#get-ideas`, `#ideas-status` and `#ideas-output` are not exercised by the helper. Check them by hand with Ollama running.
+- In all mode, the driver also clicks `#get-ideas`, waits for `#ideas-status` to become Complete, and checks `#ideas-output` and its retrieved source panel. See `11-trade-ideas.png`.
 - Need measures roster depth against the league average, not player quality.
 - Changing the team aborts any running suggestion and clears its output.

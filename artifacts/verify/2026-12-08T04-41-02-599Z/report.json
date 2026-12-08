@@ -1,0 +1,76 @@
+{
+  "result": "pass",
+  "runDir": "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-41-02-599Z",
+  "checks": [
+    "App heading rendered",
+    "All 32 teams are selectable",
+    "Analyze disabled before assets are selected",
+    "Analyze disabled for the same franchise",
+    "Both roster selectors open",
+    "Both teams have full player lists",
+    "Analyze disabled without a player",
+    "Detroit player appears in outgoing assets",
+    "Detroit cap display matches catalog arithmetic",
+    "Analyze enabled with a player",
+    "Denver player appears in outgoing assets",
+    "Denver cap display matches catalog arithmetic",
+    "Missing player cap hit makes the estimate unavailable",
+    "Draft pick value appears in the sending total",
+    "Removing Detroit player removes the asset",
+    "Seattle roster is selectable",
+    "Changing teams clears outgoing players",
+    "Changing teams clears outgoing draft picks",
+    "Draft pick total resets after changing teams",
+    "Clear Trade removes draft picks",
+    "Clear Trade removes players",
+    "Analyze disabled after Clear Trade",
+    "Needs table lists five positions",
+    "Team A survives the Trade Ideas view",
+    "Live Ollama analysis completed (got Complete: Trade Recap\nDetroit Lions Acquire: nothing\nDenver Broncos Acquire: Aamaris Brown (DB), 2027 Round 1 (proj. #16)\nExecutive Verdict\n\nVERDICT: ACCEPTABLE\n\nSalary Cap Impact\nDetroit Lions: The current cap)",
+    "Live analysis contains a substantial verdict",
+    "Browser received successful trade stream",
+    "Retrieved evidence is visible with its sources",
+    "Live trade ideas completed: Positions of Need\n\nThe Detroit Lions have significant roster gaps at RB, WR, QB, K, and OL. The team needs 5 RBs (gap 1.1), 9 WRs (gap 1.1), 3 QBs (gap 0.5), 1 K (gap 0.2), and 14 O-Lines (gap 0.2).\n\n",
+    "Trade ideas include retrieved sources",
+    "Backend connection failure is explained in the UI",
+    "No browser exceptions or console errors: "
+  ],
+  "screenshots": [
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-41-02-599Z/01-empty.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-41-02-599Z/02-teams.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-41-02-599Z/03-player-a.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-41-02-599Z/04-missing-cap.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-41-02-599Z/04-two-sided-trade.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-41-02-599Z/05-draft-pick.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-41-02-599Z/06-removed-player.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-41-02-599Z/07-seattle-roster.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-41-02-599Z/08-cleared-trade.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-41-02-599Z/09-trade-ideas.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-41-02-599Z/10-streaming.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-41-02-599Z/11-complete.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-41-02-599Z/11-trade-ideas.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-41-02-599Z/12-error.png"
+  ],
+  "browserErrors": [],
+  "tradeResponses": [
+    {
+      "status": 200,
+      "url": "http://127.0.0.1:5173/api/trade"
+    },
+    {
+      "status": 200,
+      "url": "http://127.0.0.1:5173/api/trade"
+    }
+  ],
+  "doctor": {
+    "api": "http://127.0.0.1:8000",
+    "ui": "http://127.0.0.1:5173",
+    "ollamaModel": "llama3.2:1b",
+    "managedPids": [
+      54425,
+      54426
+    ]
+  },
+  "verdict": "Trade Recap\nDetroit Lions Acquire: nothing\nDenver Broncos Acquire: Aamaris Brown (DB), 2027 Round 1 (proj. #16)\nExecutive Verdict\n\nVERDICT: ACCEPTABLE\n\nSalary Cap Impact\nDetroit Lions: The current cap space from the evidence is $32,381,049, which is a significant buffer to absorb any potential salary cap hits. Exact post-trade charges are unknown.\nDenver Broncos: The current cap space from the evidence is $7,355,428, which is a relatively modest amount compared to the Lions' cap space.\nPlayer & Positional Value\nDetroit Lions: Aamaris Brown (DB), roster team DET, player ID 00-0041454. [S1]\nDenver Broncos: Jimmy Johnson (QB), roster team DEN, player ID 00-0000012.\nDetroit Lions:\nDenver Broncos:\nDetroit Lions: RB: count 5, league average 6.1, gap 1.1; WR: count 9, league average 10.1, gap 1.1; QB: count 3, league average 3.5, gap 0.5; K: count 1, league average 1.2, gap 0.2.\nDenver Broncos:\nDetroit Lions: LB: count 12, league average 12.4, gap 0.4; DL: count 11, league average 11.3, gap 0.3; DB: count 15, league average 15.2, gap 0.2; K: count 1, league average 1.2, gap 0.2.\nBenefits & Risks\nDetroit Lions Benefits: The trade sends Aamaris Brown (DB) and a 2027 Round 1 draft pick to Denver Broncos.\nDenver Broncos Benefits: The trade receives nothing from the Lions.\nDetroit Lions Risks: The trade risks releasing Aamaris Brown, who is projected to have a significant cap hit in 2028. The Lions' roster depth needs are not directly impacted by this trade.\nDenver Broncos Risks: The trade risks losing Jimmy Johnson (QB), who is projected to have a high cap hit in 2027 and 2028.\nFinal Conclusion\n\nThe proposed trade sends Aamaris Brown (DB) and a 2027 Round 1 draft pick to Denver Broncos, while receiving nothing from the Lions. This trade appears to be balanced, as both teams are giving up assets without acquiring anything of significant value in return. The Lions' roster depth needs are not directly impacted by this trade, but the risk of releasing Aamaris Brown is a concern for the Lions.",
+  "ideas": "Positions of Need\n\nThe Detroit Lions have significant roster gaps at RB, WR, QB, K, and OL. The team needs 5 RBs (gap 1.1), 9 WRs (gap 1.1), 3 QBs (gap 0.5), 1 K (gap 0.2), and 14 O-Lines (gap 0.2).\n\nTrade Idea 1\n\nTarget: Jerome Ford, RB, ARI Offer: 2027 Round 1 (proj. #16) - 305 pts (Jimmy Johnson 1000) The Lions need a workhorse RB to complement their current backfield. Ford's projected production and Jimmy Johnson's high APY make him an attractive target.\n\nTrade Idea 2\n\nTarget: Salvon Ahmed, RB, CHI Offer: 2027 Round 1 (proj. #16) - 305 pts (Jimmy Johnson 1000) Ahmed's projected production and Jimmy Johnson's high APY make him a valuable asset for the Lions.\n\nTrade Idea 3\n\nTarget: Ke'Shawn Williams, WR, ARI Offer: 2027 Round 2 (proj. #48) - 121 pts (Jimmy Johnson 420) Williams' projected production and Jimmy Johnson's high APY make him a solid target for the Lions.\n\nCaveats\nThe trade involves releasing Carson Beck, who is not a priority target.\nThe Lions will need to address their O-Line depth gap in the draft or through free agency.\nThe trade does not address the team's WR depth gap, which still needs 8 more players."
+}

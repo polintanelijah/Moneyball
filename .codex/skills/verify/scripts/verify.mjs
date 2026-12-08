@@ -10,6 +10,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const apiUrl = 'http://127.0.0.1:8000';
 const uiUrl = 'http://127.0.0.1:5173';
 const modelUrl = 'http://127.0.0.1:11434';
+const modelName = process.env.OLLAMA_MODEL || 'llama3.2:1b';
 const chromeBinary = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
@@ -73,7 +74,7 @@ async function stopProcess(entry) {
 async function doctor(state, requireModel = true) {
   if (requireModel) {
     const tags = await fetchJson(`${modelUrl}/api/tags`);
-    assert(tags.models?.some((model) => model.name === 'llama3.1:8b'), 'Ollama model llama3.1:8b is not installed.');
+    assert(tags.models?.some((model) => model.name === modelName), `Ollama model ${modelName} is not installed.`);
   }
   const api = await fetchJson(`${apiUrl}/`);
   assert(api.message === 'NFL GM Simulator backend is running', 'The API on port 8000 is not this app.');
@@ -83,7 +84,7 @@ async function doctor(state, requireModel = true) {
     assert(state.backend.child.exitCode === null, 'The managed backend exited.');
     assert(state.vite.child.exitCode === null, 'The managed frontend exited.');
   }
-  return { api: apiUrl, ui: uiUrl, ollamaModel: requireModel ? 'llama3.1:8b' : null, managedPids: state ? [state.backend.child.pid, state.vite.child.pid] : [] };
+  return { api: apiUrl, ui: uiUrl, ollamaModel: requireModel ? modelName : null, managedPids: state ? [state.backend.child.pid, state.vite.child.pid] : [] };
 }
 
 class Cdp {
@@ -141,6 +142,7 @@ class Cdp {
     const point = await this.evaluate(`(() => {
       const element = document.querySelector(${JSON.stringify(selector)});
       if (!element) return null;
+      element.scrollIntoView({ block: 'center' });
       const rect = element.getBoundingClientRect();
       return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
     })()`);
@@ -262,7 +264,7 @@ async function run(catalogOnly = false) {
   await requireFreePort(5173);
   if (!catalogOnly) {
     const tags = await fetchJson(`${modelUrl}/api/tags`);
-    assert(tags.models?.some((model) => model.name === 'llama3.1:8b'), 'Start Ollama with llama3.1:8b installed.');
+    assert(tags.models?.some((model) => model.name === modelName), `Start Ollama with ${modelName} installed.`);
   }
 
   const runDir = join(root, 'artifacts', 'verify', new Date().toISOString().replaceAll(':', '-').replaceAll('.', '-'));
@@ -288,6 +290,14 @@ async function run(catalogOnly = false) {
     state.vite = startProcess(process.execPath, [join(root, 'node_modules', 'vite', 'bin', 'vite.js'), '--host', '127.0.0.1', '--port', '5173', '--strictPort'], root, join(runDir, 'vite.log'));
     await waitFor(() => doctor(state, !catalogOnly), 'usable app', 20000);
     report.doctor = await doctor(state, !catalogOnly);
+    const catalog = await fetchJson(`${apiUrl}/api/catalog`);
+    const projectedCap = (team, outgoing, incoming = []) => {
+      const base = catalog.teams.find(item => item.id === team)?.capSpace;
+      const sent = outgoing.map(name => catalog.players.find(player => player.team === team && player.name === name)?.capHit);
+      const received = incoming.map(([from, name]) => catalog.players.find(player => player.team === from && player.name === name)?.capHit);
+      if (base == null || [...sent, ...received].some(value => value == null)) return 'Unavailable';
+      return `$${((base + sent.reduce((sum, value) => sum + value, 0) - received.reduce((sum, value) => sum + value, 0)) / 1e6).toFixed(2)}M`;
+    };
 
     const started = await startChrome(runDir, profileDir);
     state.chrome = started.chrome;
@@ -329,14 +339,22 @@ async function run(catalogOnly = false) {
     const detroitPlayer = await browser.choosePlayer('a', 0);
     await waitFor(() => panelText('a').then((text) => text.includes(detroitPlayer)), 'Detroit player card');
     check((await panelText('a')).includes(detroitPlayer), 'Detroit player appears in outgoing assets');
-    check(/Projected Cap:\s*Unavailable/.test(await panelText('a')), 'Unknown cap space is marked unavailable');
+    check((await panelText('a')).includes(projectedCap('DET', [detroitPlayer])), 'Detroit cap display matches catalog arithmetic');
     check(!(await browser.evaluate("document.querySelector('#analyze-trade').disabled")), 'Analyze enabled with a player');
     await screenshot('03-player-a.png');
 
     const denverPlayer = await browser.choosePlayer('b', 0);
     await waitFor(() => panelText('b').then((text) => text.includes(denverPlayer)), 'Denver player card');
     check((await panelText('b')).includes(denverPlayer), 'Denver player appears in outgoing assets');
-    check(/Projected Cap:\s*Unavailable/.test(await panelText('b')), 'Denver cap space is marked unavailable');
+    check((await panelText('b')).includes(projectedCap('DEN', [denverPlayer], [['DET', detroitPlayer]])), 'Denver cap display matches catalog arithmetic');
+    const missingCapPlayer = catalog.players.find(player => player.team === 'DET' && player.capHit == null);
+    if (missingCapPlayer) {
+      const options = catalog.players.filter(player => player.team === 'DET' && player.id !== catalog.players.find(item => item.team === 'DET' && item.name === detroitPlayer)?.id);
+      await browser.choosePlayer('a', options.findIndex(player => player.id === missingCapPlayer.id));
+      check(/Projected Cap:\s*Unavailable/.test(await panelText('a')), 'Missing player cap hit makes the estimate unavailable');
+      await screenshot('04-missing-cap.png');
+      await browser.click(`button[aria-label="Remove ${missingCapPlayer.name} from Team A"]`);
+    }
     await screenshot('04-two-sided-trade.png');
 
     const pickLabel = await browser.evaluate("document.querySelector('#team-a-pick').options[1].textContent");
@@ -404,7 +422,22 @@ async function run(catalogOnly = false) {
     check(analysis && analysis.length > 100, 'Live analysis contains a substantial verdict');
     check(report.tradeResponses.some((response) => response.status === 200), 'Browser received successful trade stream');
     report.verdict = analysis;
+    await browser.click('#verdict-analysis + [data-evidence-sources] summary');
+    check((await browser.text('[data-evidence-sources]')).includes('moneyball.db'), 'Retrieved evidence is visible with its sources');
     await screenshot('11-complete.png');
+
+    await browser.click('#toggle-trade-ideas');
+    await browser.chooseValue('#ideas-team', 'DET');
+    await waitFor(() => browser.evaluate("document.querySelectorAll('#needs-table tbody tr').length === 5"), 'ideas roster needs');
+    await browser.click('#get-ideas');
+    await waitFor(() => browser.text('#ideas-status').then(status => status === 'Complete' || status === 'Error'), 'completed trade ideas', 180000);
+    const ideas = await browser.text('#ideas-output');
+    check(await browser.text('#ideas-status') === 'Complete', `Live trade ideas completed: ${ideas?.slice(0, 200)}`);
+    check(await browser.evaluate("!!document.querySelector('#ideas-output + [data-evidence-sources]')"), 'Trade ideas include retrieved sources');
+    report.ideas = ideas;
+    await browser.click('#ideas-output + [data-evidence-sources] summary');
+    await screenshot('11-trade-ideas.png');
+    await browser.click('#ideas-back');
 
     await stopProcess(state.backend);
     state.backend = startProcess(join(root, 'backend', '.venv', 'bin', 'uvicorn'), ['main:app', '--host', '127.0.0.1', '--port', '8000'], join(root, 'backend'), join(runDir, 'backend-error-case.log'), { ...process.env, OLLAMA_URL: 'http://127.0.0.1:1' });

@@ -32,9 +32,9 @@ project root.
 The **Trade Ideas** page (header button) lets you pick a team and see its roster
 need at five positions: the team's player count against the league average, and
 the gap between them. Need is based on roster depth, not player quality. **Get
-Trade Ideas** then asks the model for suggestions, and the prompt limits them to real
-players from other teams and the chosen team's own draft picks (the page only
-lists those as candidates).
+Trade Ideas** retrieves players from teams with surplus depth using a local
+semantic index. The model receives those candidates, the chosen team's own
+picks, and retrieved financial evidence. Both analysis pages display **Sources used**.
 
 - `GET /api/needs/{teamId}` returns the team and its five position needs.
 - `POST /api/suggest` with `{"teamId": "DET"}` streams the suggestions.
@@ -50,7 +50,16 @@ lists those as candidates).
 | `picks` | 448 draft picks owned by each team | see `data/seed_picks.py` | `python3 data/seed_picks.py` |
 | `draft_charts` | Jimmy Johnson, Rich Hill and OTC draft pick values | nflverse nfldata | `python3 data/load_draft_chart.py` |
 
-Run the loaders in that order from the project root to rebuild the data. 95% of
+Run the loaders in that order from the project root to rebuild the data, then
+rebuild the RAG index:
+
+```bash
+backend/.venv/bin/python -m data.build_chroma_db
+```
+
+The index covers rosters, player contract seasons, team cap projections, depth
+needs, and draft values. Analysis refuses stale or missing indexes. Check
+`GET /api/rag/status` for readiness and the indexed document count. 95% of
 rostered players have a 2026 cap hit; the rest are not listed on OverTheCap and
 show as unavailable. Dead money from nflverse is an upper estimate (remaining
 prorated bonus plus remaining guaranteed salary), because OTC does not separate

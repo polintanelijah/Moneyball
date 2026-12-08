@@ -4,6 +4,7 @@ import PositionGlossary from './components/PositionGlossary';
 import TradeIdeas from './components/TradeIdeas';
 import { ArrowRightLeft, BookOpen, Lightbulb, RotateCcw, Sparkles } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import EvidenceSources from './components/EvidenceSources';
 import { appendAnalysis, readTradeStream } from './utils/tradeStream';
 import { hasTradeAssets } from './utils/picks';
 
@@ -130,6 +131,9 @@ export default function App() {
       await readTradeStream(response.body, (content) => {
         if (controller.signal.aborted) return;
         setVerdict(previous => appendAnalysis(previous, content));
+      }, (event) => {
+        if (controller.signal.aborted) return;
+        setVerdict(previous => previous && ({ ...previous, sources: event.sources, indexedAt: event.indexedAt }));
       });
       if (controller.signal.aborted) return;
       setVerdict(previous => ({ ...previous, status: 'Complete' }));
@@ -139,6 +143,7 @@ export default function App() {
         ? 'Could not reach the FastAPI backend. Make sure it is running on port 8000.'
         : error.message;
       setVerdict(previous => ({
+        ...previous,
         status: 'Error',
         analysis: previous?.analysis
           ? `${previous.analysis}\n\n**Analysis stopped:** ${message}`
@@ -322,6 +327,7 @@ export default function App() {
                   ? <ReactMarkdown>{verdict.analysis}</ReactMarkdown>
                   : <p className="text-slate-400 italic">Waiting for the first token...</p>}
               </div>
+              <EvidenceSources sources={verdict.sources} indexedAt={verdict.indexedAt} />
             </div>
           )}
         </>

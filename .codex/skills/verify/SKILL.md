@@ -9,7 +9,7 @@ Read [features/README.md](features/README.md) and its five feature recipes befor
 
 ## Launch
 
-From the repository root, ensure `node_modules` exists (`npm ci` if absent) and `backend/.venv/bin/uvicorn` exists (`python3 -m venv backend/.venv` and `backend/.venv/bin/pip install -r backend/requirements.txt` if absent). The checked-in SQLite file must have roster rows. Start Ollama and install `llama3.1:8b` only for `all` mode.
+From the repository root, ensure `node_modules` exists (`npm ci` if absent) and `backend/.venv/bin/uvicorn` exists (`python3 -m venv backend/.venv` and `backend/.venv/bin/pip install -r backend/requirements.txt` if absent). The checked-in SQLite file must have roster rows. Start Ollama and install `llama3.2:1b` only for `all` mode.
 
 Run `node .codex/skills/verify/scripts/verify.mjs catalog` to check the roster UI without Ollama, or use `all` to include live analysis and its error state. The helper starts the FastAPI backend on `127.0.0.1:8000`, Vite on `127.0.0.1:5173`, and a temporary headless Google Chrome profile. The `all` mode waits for the installed Ollama model. It refuses to run when either app port is already occupied; do not take over an existing session.
 
@@ -23,7 +23,7 @@ The helper uses Chrome DevTools Protocol to click `#get-started` and operate the
 
 ## Evidence
 
-The helper creates `artifacts/verify/<timestamp>/report.json`, ordered PNG screenshots, and separate backend, Vite, and Chrome logs. Inspect screenshots and logs before reporting success. In `all` mode, compare the live verdict with the selected players' names, positions, sending/receiving teams, and unavailable cap figures. Record any contradiction in a review file beside the report. A `pass` report means the automated interaction checks completed, not that model prose is factually sound. The browser run does not prove contract accuracy, dead money, or RAG features. If an expected precondition fails, report the failed journey and cause rather than substituting a mocked success.
+The helper creates `artifacts/verify/<timestamp>/report.json`, ordered PNG screenshots, and separate backend, Vite, and Chrome logs. Inspect screenshots and logs before reporting success. In `all` mode, compare the live verdict with the selected players' names, positions, sending/receiving teams, and unavailable cap figures. Record any contradiction in a review file beside the report. A `pass` report means the automated interaction checks completed, not that model prose is factually sound. The browser run checks retrieved source display and live generation. It does not independently verify source accuracy or every model claim. If an expected precondition fails, report the failed journey and cause rather than substituting a mocked success.
 
 The live verdict must use the installed Ollama model. The error-state journey redirects only the verification-owned backend to an unreachable Ollama URL after the live verdict, exercising the production error boundary. Keep the screenshots and report after cleanup.
 

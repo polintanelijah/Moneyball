@@ -1,0 +1,338 @@
+{
+  "result": "pass",
+  "verifiedAt": "2026-12-08T05:46:36.358834+00:00",
+  "manifest": {
+    "schema": 1,
+    "year": 2026,
+    "fingerprint": "25bf61e3b5e048494799d81e54fae72049418c0cef335d72766fa182a2f4b10f",
+    "collection": "moneyball_25bf61e3b5e04849_027347ef",
+    "count": 3110,
+    "indexedAt": "2026-12-08T04:36:21.720835+00:00"
+  },
+  "documentsVerifiedAgainstSQL": 3110,
+  "catalogConsistency": "pass",
+  "unchangedRebuild": "pass",
+  "teams": [
+    {
+      "team": "ARI",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10142,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "ATL",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10102,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "BAL",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10098,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "BUF",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10134,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "CAR",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10100,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "CHI",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10127,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "CIN",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10171,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "CLE",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10128,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "DAL",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10134,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "DEN",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10144,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "DET",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10088,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "GB",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10056,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "HOU",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10145,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "IND",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10143,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "JAX",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10153,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "KC",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10140,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "LV",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10131,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "LAC",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10153,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "LAR",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10110,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "MIA",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10144,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "MIN",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10142,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "NE",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10096,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "NO",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10110,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "NYG",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10155,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "NYJ",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10139,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "PHI",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10119,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "PIT",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10165,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "SF",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10137,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "SEA",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10153,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "TB",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10122,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "TEN",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10159,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    },
+    {
+      "team": "WAS",
+      "candidates": 6,
+      "sources": 21,
+      "suggestionPromptCharacters": 10175,
+      "tradeSources": 4,
+      "serverAssetResolution": "pass",
+      "promptGrounding": "pass",
+      "candidateFilters": "pass"
+    }
+  ],
+  "scope": "Real SQL snapshot, real persisted Chroma documents, actual embedding queries, exact asset lookup and prompt construction. Model prose is evaluated separately."
+}

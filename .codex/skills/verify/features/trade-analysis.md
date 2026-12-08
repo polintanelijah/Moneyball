@@ -15,7 +15,7 @@ Select Detroit and Denver, add at least one player or draft pick (the driver add
 
 ## Driving it with Chrome CDP
 
-Preconditions: Ollama serves `llama3.1:8b`; the verification-owned API and UI are healthy.
+Preconditions: Ollama serves `llama3.2:1b`; the verification-owned API and UI are healthy.
 
 - Run `node .codex/skills/verify/scripts/verify.mjs all`.
 - The driver clicks `#analyze-trade`, captures `10-streaming.png`, waits for `#verdict-status` to read `Complete`, and captures `11-complete.png`.
@@ -24,5 +24,5 @@ Preconditions: Ollama serves `llama3.1:8b`; the verification-owned API and UI ar
 ## Gotchas
 
 - Local model generation can take over a minute. Wait for the status, not a fixed delay.
-- A passing response proves the live Ollama path. Player names and teams come from the 2026 SQLite roster; cap figures remain unavailable until contract and team cap data is loaded.
+- A passing response proves the live Ollama path. Player names and teams come from the 2026 SQLite roster; cap figures use the loaded contract and team cap data, with missing player figures marked unavailable.
 - If a live model fails, report that failure. Do not replace it with a stubbed verdict.

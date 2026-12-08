@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Lightbulb } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import EvidenceSources from './EvidenceSources';
 import { readTradeStream } from '../utils/tradeStream';
 import { formatGap } from '../utils/needs';
 
@@ -81,7 +82,10 @@ export default function TradeIdeas({ teams, disabled, hidden = false, onBack }) 
       setIdeas({ status: 'Streaming', text: '' });
       await readTradeStream(response.body, (content) => {
         if (controller.signal.aborted) return;
-        setIdeas(previous => ({ status: 'Streaming', text: previous.text + content }));
+        setIdeas(previous => ({ ...previous, status: 'Streaming', text: previous.text + content }));
+      }, (event) => {
+        if (controller.signal.aborted) return;
+        setIdeas(previous => previous && ({ ...previous, sources: event.sources, indexedAt: event.indexedAt }));
       });
       if (controller.signal.aborted) return;
       setIdeas(previous => ({ ...previous, status: 'Complete' }));
@@ -91,6 +95,7 @@ export default function TradeIdeas({ teams, disabled, hidden = false, onBack }) 
         ? 'Could not reach the FastAPI backend. Make sure it is running on port 8000.'
         : error.message;
       setIdeas(previous => ({
+        ...previous,
         status: 'Error',
         text: previous?.text ? `${previous.text}\n\n**Ideas stopped:** ${message}` : message,
       }));
@@ -190,6 +195,7 @@ export default function TradeIdeas({ teams, disabled, hidden = false, onBack }) 
               ? <ReactMarkdown>{ideas.text}</ReactMarkdown>
               : <p className="text-slate-400 italic">Waiting for the first token...</p>}
           </div>
+          <EvidenceSources sources={ideas.sources} indexedAt={ideas.indexedAt} />
         </div>
       )}
     </section>

@@ -4,7 +4,7 @@ import json
 import httpx
 
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:1b")
 # Ollama sends nothing until the first token, and a cold model load plus
 # prompt evaluation can take minutes on a laptop.
 OLLAMA_TIMEOUT = httpx.Timeout(300.0, connect=10.0)
@@ -13,8 +13,9 @@ OLLAMA_TIMEOUT = httpx.Timeout(300.0, connect=10.0)
 TRADE_SYSTEM_PROMPT = (
     "You are an NFL trade analysis assistant. "
     "Factor in salary cap implications when possible and evaluate "
-    "real-world player value based on positional importance, "
-    "starter vs. depth role, contract value, and age/longevity. "
+    "player value based on supplied positional and financial evidence. "
+    "Do not infer talent, starter status, age, statistics, or exact trade cap charges. "
+    "Cite supplied evidence labels for factual claims. "
     "In TRADE DETAILS, item 1 lists what Team A sends and Team B acquires; "
     "item 2 lists what Team B sends and Team A acquires. "
     "Never put both players on the same team, and do not call a trade "

@@ -1,0 +1,65 @@
+{
+  "result": "incomplete",
+  "runDir": "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-38-47-778Z",
+  "checks": [
+    "App heading rendered",
+    "All 32 teams are selectable",
+    "Analyze disabled before assets are selected",
+    "Analyze disabled for the same franchise",
+    "Both roster selectors open",
+    "Both teams have full player lists",
+    "Analyze disabled without a player",
+    "Detroit player appears in outgoing assets",
+    "Detroit cap display matches catalog arithmetic",
+    "Analyze enabled with a player",
+    "Denver player appears in outgoing assets",
+    "Denver cap display matches catalog arithmetic",
+    "Missing player cap hit makes the estimate unavailable",
+    "Draft pick value appears in the sending total",
+    "Removing Detroit player removes the asset",
+    "Seattle roster is selectable",
+    "Changing teams clears outgoing players",
+    "Changing teams clears outgoing draft picks",
+    "Draft pick total resets after changing teams",
+    "Clear Trade removes draft picks",
+    "Clear Trade removes players",
+    "Analyze disabled after Clear Trade",
+    "Needs table lists five positions",
+    "Team A survives the Trade Ideas view",
+    "Live Ollama analysis completed (got Complete: Trade Recap\nDetroit Lions Acquire: Aamaris Brown (DB), 2027 Round 1 (proj. #16) - $305 pts, Jimmy Johnson 1000.0 points; cap hit $247,500\nDenver Broncos Acquire: nothing\nExecutive Verdict\nVERDICT: ACC)",
+    "Live analysis contains a substantial verdict",
+    "Browser received successful trade stream"
+  ],
+  "screenshots": [
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-38-47-778Z/01-empty.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-38-47-778Z/02-teams.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-38-47-778Z/03-player-a.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-38-47-778Z/04-missing-cap.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-38-47-778Z/04-two-sided-trade.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-38-47-778Z/05-draft-pick.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-38-47-778Z/06-removed-player.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-38-47-778Z/07-seattle-roster.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-38-47-778Z/08-cleared-trade.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-38-47-778Z/09-trade-ideas.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-38-47-778Z/10-streaming.png",
+    "/Applications/work/classes/capstone/Moneyball/artifacts/verify/2026-12-08T04-38-47-778Z/failure.png"
+  ],
+  "browserErrors": [],
+  "tradeResponses": [
+    {
+      "status": 200,
+      "url": "http://127.0.0.1:5173/api/trade"
+    }
+  ],
+  "doctor": {
+    "api": "http://127.0.0.1:8000",
+    "ui": "http://127.0.0.1:5173",
+    "ollamaModel": "llama3.2:1b",
+    "managedPids": [
+      54217,
+      54218
+    ]
+  },
+  "verdict": "Trade Recap\nDetroit Lions Acquire: Aamaris Brown (DB), 2027 Round 1 (proj. #16) - $305 pts, Jimmy Johnson 1000.0 points; cap hit $247,500\nDenver Broncos Acquire: nothing\nExecutive Verdict\nVERDICT: ACCEPTABLE\nThe trade is balanced as both teams are acquiring players with significant value and draft capital without creating an unbalanced situation.\nSalary Cap Impact\nDetroit Lions: Immediate cap hit $247,500; long-term financial viability uncertain due to lack of information on future contracts.\nDenver Broncos: Immediate cap hit $31,149,178; long-term financial viability uncertain due to lack of information on future contracts.\nPlayer & Positional Value\nThe 2027 Round 1 pick is projected as a mid-round selection with significant draft capital attached. This suggests that the Lions are acquiring a player who will contribute in the near term but may not be a top-tier starter.\nAamaris Brown's cap hit and estimated release dead money suggest that she is an experienced veteran, which could impact her value to both teams.\nBenefits & Risks\nDetroit Lions Benefits: The acquisition of Aamaris Brown provides depth at cornerback, which could help the Lions improve their pass defense. However, this benefit comes with significant cap hit and uncertainty on future contracts.\nDenver Broncos Benefits: The acquisition of Aamaris Brown adds a veteran presence to the secondary, which could help the Broncos improve their pass defense. This benefit is more straightforward as it does not involve significant cap hit or uncertainty.\nFinal Conclusion\nFINAL DECISION: ACCEPTABLE\nGiven the analysis, this trade appears balanced and realistic for both teams. The Lions are acquiring a valuable player with draft capital, while the Broncos are adding depth to their secondary without creating an unbalanced situation.",
+  "error": "Error: Retrieved evidence is visible with its sources\n    at assert (file:///Applications/work/classes/capstone/Moneyball/.codex/skills/verify/scripts/verify.mjs:18:25)\n    at check (file:///Applications/work/classes/capstone/Moneyball/.codex/skills/verify/scripts/verify.mjs:277:5)\n    at run (file:///Applications/work/classes/capstone/Moneyball/.codex/skills/verify/scripts/verify.mjs:425:5)"
+}

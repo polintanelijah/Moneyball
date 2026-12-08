@@ -1,94 +1,143 @@
 # FastAPI + Ollama backend
 
-This is a small local API that sends trade data from the React frontend to
-Ollama. It uses `llama3.1:8b` by default. Set `OLLAMA_MODEL` to use another installed model.
+The API uses the loaded SQLite data and a local Chroma index to ground trade
+analysis and trade ideas. Ollama runs `llama3.2:1b` by default. Set `OLLAMA_MODEL`
+to use another installed model.
 
-`POST /api/trade` streams newline-delimited JSON events (`application/x-ndjson`).
-Each `delta` event contains a `content` fragment; the stream ends with a `done`
-event or an `error` event with a `message`. The frontend displays fragments as
-they arrive and keeps partial text visible if an error occurs.
+## Setup and run
 
-`GET /api/catalog` returns all 32 franchises and the players in
-`data/moneyball.db`. Player cap hits come from the `contracts` row for the current
-calendar year, and team cap space from the `team_cap` table for that year. A
-player or team without a row returns `null`.
-
-The catalog also returns `picks`, each item shaped
-`{id, team, year, round, projectedPick, hillValue, johnsonValue}`. Ids look like
-`DET-2027-R1`. Seed or reseed the table with `python3 data/seed_picks.py` from the
-project root (448 picks: 2027 and 2028, rounds 1-7, every team, projected
-mid-round at `(round - 1) * 32 + 16`). Real-life traded picks are not tracked.
-
-`POST /api/trade` also accepts optional `teamAPickIds` and `teamBPickIds` arrays
-(default `[]`, so older requests still work). Unknown, foreign, or duplicate ids
-return an NDJSON `error` event without calling the model. The prompt lists each
-pick and the Rich Hill total per side (the main value, in whole points). Jimmy
-Johnson values are included as a second reference only. Future years are not
-discounted, and the prompt says 2028 is more uncertain.
-
-Trade analysis also reads active contract terms from a local Chroma collection.
-The source is the [nflverse contracts release](https://github.com/nflverse/nflverse-data/releases/tag/contracts),
-which reports total value, APY, and guarantees in millions of dollars. These
-figures are distinct from a player's current-year cap hit. A missing player match
-leaves those terms unknown. If the store is absent, `/api/trade` returns an NDJSON
-`error` event instead of an ungrounded analysis.
-
-`GET /api/needs/{teamId}` returns `{team: {id, name}, needs: [...]}`. Each of the
-five items is `{position, teamCount, leagueAverage, gap}`: the team's roster count
-at that position, the league average, and the difference. Need reflects roster
-depth, not player quality. An unknown team id returns 404.
-
-`POST /api/suggest` takes `{"teamId": "DET"}` and streams trade ideas in the same
-NDJSON events as `/api/trade` (`delta`, then `done` or `error`). The prompt limits
-suggestions to real players from other teams and the team's own picks (only
-those are listed as candidates); this is not enforced in code. An unknown team id
-returns 404.
-
-## One-time setup
-
-1. Download and install Ollama from <https://ollama.com/>.
-2. Download the model:
+1. Install [Ollama](https://ollama.com/) and run `ollama pull llama3.2:1b` if it is not installed.
+2. From the project root, install the backend dependencies:
 
    ```bash
-   ollama pull llama3.1:8b
+   python3 -m venv backend/.venv
+   backend/.venv/bin/pip install -r backend/requirements.txt
    ```
 
-3. From the `backend` directory, create an environment and install packages:
+3. Load data using the root [README](../README.md) if the database needs refreshing.
+   Data loaders need `data/requirements.txt`. Index creation uses the backend dependencies.
+4. Build the index:
 
    ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
-   pip install -r requirements.txt
-   ```
-
-4. From the project root, install the one-time data dependency and build the
-   contract index. This downloads the nflverse Parquet release and Chroma's
-   default embedding model on the first run:
-
-   ```bash
-   backend/.venv/bin/pip install -r data/requirements.txt
    backend/.venv/bin/python -m data.build_chroma_db
    ```
 
-   For a downloaded release, pass `--source path/to/historical_contracts.parquet`.
-   The index is stored in `data/chroma_db` and can be rebuilt with the same command.
-   Set `CONTRACT_STORE_PATH` for a different directory.
+   The first build downloads Chroma's default `all-MiniLM-L6-v2` embedding model.
+   Subsequent builds and retrieval use the cached model locally. The builder
+   accepts `--db`, `--store`, and `--year` for offline indexing. The API uses the
+   current calendar year. Set `RAG_STORE_PATH` for both processes to change the
+   default `data/chroma_db` directory. `CONTRACT_STORE_PATH` remains an alias.
+   The old contract-only index must be rebuilt. `--source` is replaced by `--db`.
+5. Keep Ollama running and start the API:
 
-## Run
+   ```bash
+   cd backend
+   source .venv/bin/activate
+   uvicorn main:app --reload
+   ```
 
-Keep Ollama running, then start the API from the `backend` directory:
+6. In another terminal, start the frontend from the project root:
 
-```bash
-source .venv/bin/activate
-uvicorn main:app --reload
+   ```bash
+   npm install
+   npm run dev
+   ```
+
+Open the Vite URL, choose **Get Started!**, select two teams and at least one
+asset, then choose **Analyze Trade Viability**. **Trade Ideas** opens the roster
+needs and suggestion flow. Expand **Sources used** to inspect retrieved evidence.
+
+## API reference
+
+- `GET /api/catalog` returns 32 franchises, players, and draft picks from SQLite.
+  Cap hits and team cap space use the current calendar year. Missing rows return
+  `null`. Picks have `{id, team, year, round, projectedPick, hillValue, johnsonValue}`.
+- `GET /api/needs/{teamId}` returns `{team: {id, name}, needs: [...]}` with the five
+  largest roster-depth gaps. Each need has `{position, teamCount, leagueAverage, gap}`.
+  Unknown teams return 404. Depth measures roster counts, not player talent.
+- `POST /api/trade` takes the existing `TradeRequest` team and player objects,
+  plus optional `teamAPickIds` and `teamBPickIds` arrays. The server resolves all
+  assets by ID and replaces submitted names, positions, and financial figures.
+  Unknown, foreign, duplicate, empty, and same-team trades return stream errors
+  before generation. Trades can contain at most 12 players. Evidence and prompt
+  size limits reject oversized trades without silently removing assets.
+- `POST /api/suggest` takes `{"teamId": "DET"}`. Retrieval filters to other teams
+  with above-average depth at a needed position, then uses Chroma similarity to
+  select up to two candidates per position across the three largest needs.
+  Only the team's own picks enter the prompt. Unknown teams return 404.
+- `GET /api/rag/status` returns `ready`, year, count, collection, fingerprint, and
+  `indexedAt`. Missing, incomplete, or stale indexes return 503. The catalog and
+  roster-needs endpoints work without an index.
+
+Both POST endpoints stream newline-delimited JSON with `application/x-ndjson`:
+
+```json
+{"type":"sources","indexedAt":"...","sources":[{"id":"S1","documentId":"team:DET","title":"Detroit Lions","source":"...","url":"...","text":"..."}]}
+{"type":"delta","content":"Analysis fragment [S1]"}
+{"type":"done"}
 ```
 
-In a second terminal, start the frontend from the project root:
+Failures emit `{"type":"error","message":"..."}` instead of `done`. Partial
+text and retrieved sources remain visible. Both UI flows display the evidence
+independently of whether the model cites it correctly.
+
+## RAG design
+
+SQLite owns facts. Chroma is a derived index. An alternative was to join a
+separately downloaded contract index with live SQL rows. Those sources could
+describe different rosters and seasons, so this implementation uses one
+fingerprinted SQL snapshot.
+
+`rag_index.py` owns snapshot normalization, document metadata, embeddings, and
+atomic index publication. `rag.py` owns asset validation, exact ID retrieval,
+filtered semantic candidate ranking, and bounded prompt evidence. The API streams
+evidence before model output. The prompt modules own response formatting.
+
+The index has one document per player, team, or pick:
+
+- Player documents contain the current season and next two seasons of cap hit,
+  base salary, estimated release dead money, and contract length.
+- Team documents contain cap projections and computed roster-depth needs.
+- Pick documents contain seeded ownership, projected slots, and chart values.
+
+Financial figures use whole dollars. Missing values stay unknown. Every document
+has an ID, season, source, title, and source URL. Player metadata also has team,
+position, and GSIS ID. Exact ID retrieval prevents namesakes from sharing
+contracts. Retrieved text and metadata are checked against the snapshot.
+
+A SHA-256 fingerprint covers the input tables, season, document contents, and
+schema version. Rebuild after any loader changes the database or the calendar
+year changes. Analysis emits an error without calling Ollama if the index is
+missing, incomplete, or stale. Builds publish a new collection through an
+atomically replaced manifest after every batch succeeds. Failed builds preserve
+the previous collection. Unchanged inputs reuse the published collection.
+Previous collections remain on disk; old indexes are not deleted automatically.
+
+The pipeline excludes the old 2023 fantasy scrape. It does not infer player
+performance, age, contract totals, APY, or guarantees. Release dead money is an
+estimate, not trade-specific dead cap. Receiving-team charges, retained bonuses,
+timing, and restructures are not modeled. The UI cap estimate is simple cap-hit
+arithmetic and does not prove cap compliance. Draft ownership is seeded, slots
+are projected, and future years are not discounted.
+
+Similarity ranks evidence, not talent, affordability, or trade value. Prompts
+require evidence citations and prohibit unsupported facts. Generated prose can
+still violate instructions; output is not a validated executable trade.
+
+## Verification
+
+Run from the project root:
 
 ```bash
-npm install
-npm run dev
+backend/.venv/bin/python -m unittest discover -s backend -p 'test_*.py' -q
+backend/.venv/bin/python -m unittest discover -s data -p 'test_*.py' -q
+npm test
+npm run lint
+npm run build
+node .codex/skills/verify/scripts/verify.mjs all
 ```
 
-Open the URL shown by Vite, click **Get Started!**, choose two teams and at least one player, then click
-**Analyze Trade Viability**.
+RAG tests use temporary SQLite databases and real Chroma collections with a
+deterministic test embedding function. They need no network or model service.
+The browser verification uses the installed Ollama model and retains screenshots
+and generated text under `artifacts/verify/`.
