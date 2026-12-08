@@ -4,7 +4,7 @@ import json
 import httpx
 
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:1b")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
 # Ollama sends nothing until the first token, and a cold model load plus
 # prompt evaluation can take minutes on a laptop.
 OLLAMA_TIMEOUT = httpx.Timeout(300.0, connect=10.0)

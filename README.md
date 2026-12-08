@@ -1,16 +1,17 @@
 # NFL GM Simulator
 
 The React frontend loads teams and players through the FastAPI backend, then
-sends a proposed trade to a local Ollama model for analysis. The checked-in
+sends a proposed trade to a local Ollama model (`llama3.1:8b` by default, with an
+`8192` token context window and `0.0` temperature) for analysis. The checked-in
 SQLite database contains a 2026 NFL roster snapshot. It includes player cap
 figures and team cap space (see Data below).
 
 The roster came from [nflverse's 2026 season roster CSV](https://github.com/nflverse/nflverse-data/releases/download/rosters/roster_2026.csv),
-retrieved November 10, 2026. It includes active, reserve, inactive, and practice
+retrieved December 6, 2026. It includes active, reserve, inactive, and practice
 squad players, and excludes players marked cut, retired, or traded. nflverse data
 is [licensed CC BY 4.0](https://github.com/nflverse/nflverse-data). To import
-new roster rows, run `python3 data/import_roster.py` from the project root. The script
-also accepts `--file path/to/roster.csv` for a local copy.
+new roster rows, run `python3 data/import_roster.py --prune` from the project root.
+The script also accepts `--file path/to/roster.csv` for a local copy.
 
 ## Draft picks
 
@@ -27,17 +28,23 @@ project root.
 - Future years are not discounted; the prompt notes that 2028 is more uncertain.
 - Pick ids look like `DET-2027-R1`.
 
-## Trade Ideas
+## Trade Analysis & Trade Ideas (RAG)
 
-The **Trade Ideas** page (header button) lets you pick a team and see its roster
-need at five positions: the team's player count against the league average, and
-the gap between them. Need is based on roster depth, not player quality. **Get
-Trade Ideas** retrieves players from teams with surplus depth using a local
-semantic index. The model receives those candidates, the chosen team's own
-picks, and retrieved financial evidence. Both analysis pages display **Sources used**.
+Both analysis workflows validate asset ownership against the SQLite database and
+ground model responses in retrieved local evidence:
 
-- `GET /api/needs/{teamId}` returns the team and its five position needs.
-- `POST /api/suggest` with `{"teamId": "DET"}` streams the suggestions.
+- **Trade Analysis**: Renders a server-verified **Trade Recap** (`Team A Acquire` /
+  `Team B Acquire`) before streaming, pairs directional trade details with
+  retrieved contract seasons and cap figures, and displays **Sources used**.
+- **Trade Ideas** (header button): Lets you pick a team and see its roster
+  need at five positions: the team's player count against the league average, and
+  the gap between them. Need is based on roster depth, not player quality. **Get
+  Trade Ideas** retrieves players from teams with surplus depth using a local
+  semantic index. The model receives those candidates, the chosen team's own
+  picks, and retrieved financial evidence, displaying **Sources used** alongside
+  the suggestions.
+  - `GET /api/needs/{teamId}` returns the team and its five position needs.
+  - `POST /api/suggest` with `{"teamId": "DET"}` streams the suggestions.
 
 ## Data
 
@@ -55,14 +62,3 @@ rebuild the RAG index:
 
 ```bash
 backend/.venv/bin/python -m data.build_chroma_db
-```
-
-The index covers rosters, player contract seasons, team cap projections, depth
-needs, and draft values. Analysis refuses stale or missing indexes. Check
-`GET /api/rag/status` for readiness and the indexed document count. 95% of
-rostered players have a 2026 cap hit; the rest are not listed on OverTheCap and
-show as unavailable. Dead money from nflverse is an upper estimate (remaining
-prorated bonus plus remaining guaranteed salary), because OTC does not separate
-injury-only guarantees.
-
-See [backend/readme.md](backend/readme.md) for setup and run instructions.
