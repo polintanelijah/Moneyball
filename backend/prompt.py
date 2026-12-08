@@ -96,17 +96,18 @@ Begin your response with Executive Verdict and use the headings below.
 - **Summary**: Based strictly on the Trade Recap above, provide a 1-2 sentence quick summary declaring whether this trade is balanced, realistic, or heavily favors one side, to justify the decision of ACCEPTABLE or REJECTED.
 
 ### Salary Cap Impact
-- **{trade.teamA.name}**: [State current cap SPACE from the evidence and cite its source. Exact post-trade charges are unknown.]
-- **{trade.teamB.name}**: [State current cap SPACE from the evidence and cite its source. Exact post-trade charges are unknown.]
+- **{trade.teamA.name}**: Current cap space [amount + source]; outgoing cap hit(s): [player(s) and cap hit + source, or none]; incoming cap hit(s): [player(s) and cap hit + source, or none]. Exact post-trade charges are unknown.
+- **{trade.teamB.name}**: Current cap space [amount + source]; outgoing cap hit(s): [player(s) and cap hit + source, or none]; incoming cap hit(s): [player(s) and cap hit + source, or none]. Exact post-trade charges are unknown.
 
 ### Player & Positional Value
-- [State only supplied player positions and roster counts with source labels. Talent, age, experience and starter status are unknown.]
+- **{trade.teamA.name} acquiring players**: [For each player {trade.teamA.name} acquires, state Player Name (Pos) + source and {trade.teamA.name}'s current roster count, league average, and gap at that position + source. If no players acquired or count not in evidence, state none or unknown. Talent, age, experience, and starter status are unknown.]
+- **{trade.teamB.name} acquiring players**: [For each player {trade.teamB.name} acquires, state Player Name (Pos) + source and {trade.teamB.name}'s current roster count, league average, and gap at that position + source. If no players acquired or count not in evidence, state none or unknown. Talent, age, experience, and starter status are unknown.]
 
 ### Benefits & Risks
-- **{trade.teamA.name} Benefits**: 
-- **{trade.teamA.name} Risks**: 
-- **{trade.teamB.name} Benefits**: 
-- **{trade.teamB.name} Risks**: 
+- **{trade.teamA.name} Benefits**: [Benefits of the assets {trade.teamA.name} acquires]
+- **{trade.teamA.name} Risks**: [Risks of the assets {trade.teamA.name} acquires or gives up]
+- **{trade.teamB.name} Benefits**: [Benefits of the assets {trade.teamB.name} acquires]
+- **{trade.teamB.name} Risks**: [Risks of the assets {trade.teamB.name} acquires or gives up]
 
 ### Final Conclusion
 - **FINAL DECISION: [Choose exactly ONE: ACCEPTABLE | REJECTED]**
