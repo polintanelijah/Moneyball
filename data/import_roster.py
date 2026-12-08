@@ -20,7 +20,7 @@ def read_roster(source):
         return list(csv.DictReader(line.decode("utf-8-sig") for line in response))
 
 
-def import_roster(rows, db_path=DATABASE_PATH):
+def import_roster(rows, db_path=DATABASE_PATH, prune=False):
     players = {}
     for row in rows:
         if row["status"] not in ROSTER_STATUSES or not row["gsis_id"]:
@@ -43,11 +43,18 @@ def import_roster(rows, db_path=DATABASE_PATH):
             """,
             players.values(),
         )
+        if prune:
+            # Drop players no longer on a roster (cut, retired, traded away) and their contracts.
+            connection.execute("CREATE TEMP TABLE current_ids (player_id TEXT PRIMARY KEY)")
+            connection.executemany("INSERT INTO current_ids VALUES (?)", ((key,) for key in players))
+            connection.execute("DELETE FROM contracts WHERE player_id NOT IN (SELECT player_id FROM current_ids)")
+            connection.execute("DELETE FROM players WHERE player_id NOT IN (SELECT player_id FROM current_ids)")
     return len(players)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Import the 2026 nflverse roster into moneyball.db")
     parser.add_argument("--file", type=Path, help="Use a local roster CSV instead of downloading it")
+    parser.add_argument("--prune", action="store_true", help="Remove players who are no longer on a roster")
     args = parser.parse_args()
-    print(f"Imported {import_roster(read_roster(args.file))} players into {DATABASE_PATH}")
+    print(f"Imported {import_roster(read_roster(args.file), prune=args.prune)} players into {DATABASE_PATH}")

@@ -21,8 +21,9 @@ class CatalogTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual({player["team"] for player in catalog["players"]},
                          {team["id"] for team in catalog["teams"]})
         self.assertTrue(any(player["team"] == "LAR" for player in catalog["players"]))
-        self.assertTrue(all(player["capHit"] is None for player in catalog["players"]))
-        self.assertTrue(all(team["capSpace"] is None for team in catalog["teams"]))
+        with_cap = [player for player in catalog["players"] if player["capHit"] is not None]
+        self.assertGreater(len(with_cap) / len(catalog["players"]), 0.9)
+        self.assertTrue(all(team["capSpace"] is not None for team in catalog["teams"]))
 
     async def test_catalog_endpoint_includes_448_picks(self):
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:

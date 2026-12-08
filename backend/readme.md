@@ -9,9 +9,9 @@ event or an `error` event with a `message`. The frontend displays fragments as
 they arrive and keeps partial text visible if an error occurs.
 
 `GET /api/catalog` returns all 32 franchises and the players in
-`data/moneyball.db`. Player cap hits appear only when the `contracts` table has
-a row for the current calendar year. The database currently has no contract or
-team cap space figures, so those values return as `null`.
+`data/moneyball.db`. Player cap hits come from the `contracts` row for the current
+calendar year, and team cap space from the `team_cap` table for that year. A
+player or team without a row returns `null`.
 
 The catalog also returns `picks`, each item shaped
 `{id, team, year, round, projectedPick, hillValue, johnsonValue}`. Ids look like

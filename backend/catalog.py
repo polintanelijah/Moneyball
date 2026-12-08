@@ -39,6 +39,12 @@ def load_catalog(db_path=DATABASE_PATH, year=None):
             """,
             (year,),
         ).fetchall()
+        has_team_cap = connection.execute(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'team_cap'"
+        ).fetchone()
+        cap_space = dict(connection.execute(
+            "SELECT team, cap_space FROM team_cap WHERE year = ?", (year,)
+        ).fetchall()) if has_team_cap else {}
 
     players = [
         {
@@ -52,7 +58,7 @@ def load_catalog(db_path=DATABASE_PATH, year=None):
         if row["team"] in TEAM_NAMES
     ]
     teams = [
-        {"id": code, "name": name, "capSpace": None}
+        {"id": code, "name": name, "capSpace": cap_space.get(code)}
         for code, name in sorted(TEAM_NAMES.items(), key=lambda item: item[1])
     ]
     return {"teams": teams, "players": players, "picks": load_picks(db_path)}
