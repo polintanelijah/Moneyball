@@ -1,5 +1,7 @@
 # NFL GM Simulator
 
+See backend/readme.md for full setup and run instructions.
+
 The React frontend loads teams and players through the FastAPI backend, then
 sends a proposed trade to a local Ollama model (`llama3.1:8b` by default, with an
 `8192` token context window and `0.0` temperature) for analysis. The checked-in
